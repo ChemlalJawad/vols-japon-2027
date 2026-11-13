@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vols Japon 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&text=%E6%97%A5%E6%9C%AC%E3%82%86%E3%81%8D%E6%9C%80%E5%AE%89%E4%BE%A1%E6%A0%BC%E7%A8%8B%E9%A0%86%E4%BD%8D%E8%A8%AD%E5%AE%9A&display=swap" rel="stylesheet">
+<style>
+/* Plan : une colonne de téléphone, lue comme une pile de billets. Toute l'audace va au billet « meilleur prix »
+   (papier menthe des billets de train japonais, codes aéroport, tampon rouge) ; le reste est du papier blanc et de l'encre.
+   Caractères : B612, dessinée pour les écrans de cockpit Airbus ; B612 Mono pour les codes et les colonnes de prix. */
+:root{
+  --ground:#dde6e2; --stock:#f8fbfa; --inset:#eaf1ee; --ink:#12201c; --muted:#4d6058; --line:#c3d1ca;
+  --mint:#cdeadf; --mint-line:#93c7b4; --stamp:#cf2e2a; --focus:#0b6b57;
+  --good:#006300; --bad:#9a4300;
+  --h1:#cfe6dd; --h2:#aed6c8; --h3:#7abda9; --h4:#2a7d67; --h5:#11604f; --on-h4:#ffffff; --on-h5:#ffffff;
+  --veil:rgba(8,16,14,.5);
+  --sans:"B612",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"B612 Mono",ui-monospace,Menlo,Consolas,monospace;
+  --jp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0c1412; --stock:#15201d; --inset:#1c2925; --ink:#e6efeb; --muted:#9bb0a7; --line:#2d3f39;
+    --mint:#1b3a32; --mint-line:#2f6253; --stamp:#ff7466; --focus:#7fd1b9;
+    --good:#3fc56b; --bad:#fab219;
+    --h1:#1d302a; --h2:#235044; --h3:#2e7361; --h4:#5ab39b; --h5:#a3e6d3; --on-h4:#0c1412; --on-h5:#0c1412;
+    --veil:rgba(0,0,0,.6); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0c1412; --stock:#15201d; --inset:#1c2925; --ink:#e6efeb; --muted:#9bb0a7; --line:#2d3f39;
+  --mint:#1b3a32; --mint-line:#2f6253; --stamp:#ff7466; --focus:#7fd1b9;
+  --good:#3fc56b; --bad:#fab219;
+  --h1:#1d302a; --h2:#235044; --h3:#2e7361; --h4:#5ab39b; --h5:#a3e6d3; --on-h4:#0c1412; --on-h5:#0c1412;
+  --veil:rgba(0,0,0,.6); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.45 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{max-width:720px;margin:0 auto;padding:18px 16px 104px;display:flex;flex-direction:column;gap:20px}
+
+/* en-tête */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{display:flex;gap:10px;align-items:flex-start}
+.brand h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.yuki{font-family:var(--jp);writing-mode:vertical-rl;font-size:12px;line-height:1;letter-spacing:.14em;color:var(--stamp);border:1.5px solid var(--stamp);border-radius:3px;padding:5px 3px;flex:none}
+.sub{margin:6px 0 0;color:var(--muted);font-size:13.5px;max-width:46ch}
+.btn{display:inline-block;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13.5px;font-weight:700;text-decoration:none;text-align:center;white-space:nowrap}
+.btn.solid{background:var(--ink);color:var(--stock)}
+.btn.quiet{border-color:var(--line);font-weight:400}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* barre de filtres : une seule rangée, au-dessus de tout ce qu'elle filtre */
+.scope{position:sticky;top:0;z-index:5;margin:-8px -16px;padding:8px 16px;background:var(--ground);display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.scope::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--stock);border-radius:999px;padding:7px 12px;font-size:13.5px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--stock);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.panel{background:var(--stock);border-radius:12px;padding:14px;display:grid;gap:14px}
+.panel[hidden]{display:none}
+.fld>label,.fld>.lab{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.two{display:flex;flex-wrap:wrap;gap:10px}
+.two>.fld{flex:1 1 130px;min-width:0}
+input[type=date],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--stock)}
+
+/* billet « meilleur prix » */
+.ticket{position:relative;border-radius:14px;background:var(--mint);overflow:hidden;isolation:isolate}
+.ticket::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.55;
+  background-image:repeating-radial-gradient(circle at 100% 0,transparent 0 11px,var(--mint-line) 11px 12px);
+  -webkit-mask-image:linear-gradient(200deg,#000 0,transparent 55%);mask-image:linear-gradient(200deg,#000 0,transparent 55%)}
+@keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion: no-preference){.ticket.fresh{animation:print .55s cubic-bezier(.2,.7,.2,1) both}}
+.t-main{padding:18px 18px 16px;display:grid;gap:14px}
+.t-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.t-kind{margin:0;font-weight:700}
+.t-kind small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.hanko{flex:none;width:56px;height:56px;border-radius:50%;border:2.5px solid var(--stamp);color:var(--stamp);display:grid;place-items:center;font-family:var(--jp);font-size:18px;line-height:1;writing-mode:vertical-rl;letter-spacing:.06em;transform:rotate(-9deg);margin:-4px -2px 0 0}
+.route{display:flex;align-items:baseline;gap:10px;font-family:var(--mono);font-weight:700;font-size:42px;line-height:1;letter-spacing:.02em}
+.route .arr{font-size:22px;color:var(--muted)}
+.route-names{font-size:12.5px;color:var(--muted);margin-top:6px}
+dl.fields{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+dl.fields div{min-width:0}
+dl.fields dt{font-size:11.5px;color:var(--muted)}
+dl.fields dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.price-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.price{margin:0;font-size:46px;font-weight:700;line-height:.95;letter-spacing:-.02em}
+.price small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:0;line-height:1.3;margin-top:8px}
+.trend{text-align:right;font-size:11.5px;color:var(--muted);flex:none}
+.trend svg{display:block;margin-left:auto}
+.perf{position:relative;height:0;border-top:2px dashed var(--mint-line);margin:0 16px}
+.perf::before,.perf::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--ground)}
+.perf::before{left:-25px}.perf::after{right:-25px}
+.t-stub{padding:14px 18px 16px;display:grid;gap:12px}
+.cities{display:grid}
+.cities p{margin:0 0 2px;font-size:12.5px;color:var(--muted)}
+.cityrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--mint-line);padding:8px 0}
+.cityrow small{display:block;color:var(--muted);font-size:12px}
+.cityrow b{font-family:var(--mono);white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.pax{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}
+.pax small{display:block;color:var(--muted);font-size:12px}
+.pax .step{display:inline-flex;align-items:center;gap:6px;flex:none}
+.pax .step button{width:34px;height:34px;border-radius:50%;border:1px solid var(--mint-line);background:transparent;font-weight:700;font-size:16px;line-height:1}
+.pax .step button:disabled{opacity:.35;cursor:not-allowed}
+.pax output{font-family:var(--mono);font-weight:700;min-width:2ch;text-align:center}
+.empty{margin:0;color:var(--muted)}
+
+/* sections */
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 8px}
+h2{font-size:17px;font-weight:700;margin:0}
+.sec-note{font-size:12.5px;color:var(--muted);text-align:right}
+.card{background:var(--stock);border-radius:12px}
+
+/* quoi de neuf */
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 14px}
+.feed li+li{border-top:1px solid var(--line)}
+.mark{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:14px;background:var(--inset)}
+.mark.down{color:var(--good)}.mark.up{color:var(--bad)}
+.feed p{margin:0}
+.feed .t{font-weight:700}
+.feed .x{font-size:13.5px;color:var(--muted)}
+button.open{background:transparent;border:0;padding:0;text-align:left;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.feed a{text-underline-offset:3px}
+
+/* grille des dates */
+.gridwrap{padding:12px 10px 12px}
+.scroll{overflow-x:auto}
+table.grid{border-collapse:separate;border-spacing:2px;width:100%;font-size:12.5px}
+.grid th{font-weight:400;color:var(--muted);padding:4px;white-space:nowrap;text-align:center}
+.grid thead th{vertical-align:bottom;line-height:1.2;color:var(--ink)}
+.grid thead th small{display:block;font-size:10.5px;color:var(--muted)}
+.grid th.d{position:sticky;left:0;z-index:1;background:var(--stock);text-align:left;color:var(--ink);padding:4px 8px 4px 2px}
+.grid th.d small{display:block;font-size:10.5px;color:var(--muted)}
+.grid thead th.corner{font-size:10.5px;line-height:1.35;color:var(--muted);text-align:left}
+.grid td{padding:0;text-align:center}
+.cell{display:grid;place-items:center;align-content:center;width:100%;min-width:54px;min-height:46px;border:0;border-radius:4px;font-family:var(--mono);font-size:14.5px;font-weight:700;line-height:1.15;position:relative;font-variant-numeric:tabular-nums}
+.cell small{font-family:var(--sans);font-size:10.5px;font-weight:400}
+.c1{background:var(--h1);color:var(--ink)}.c2{background:var(--h2);color:var(--ink)}.c3{background:var(--h3);color:var(--ink)}
+.c4{background:var(--h4);color:var(--on-h4)}.c5{background:var(--h5);color:var(--on-h5)}
+.cell.low{box-shadow:inset 0 0 0 2.5px var(--stamp)}
+.cell:hover{filter:brightness(1.06)}
+.na{display:grid;place-items:center;min-width:54px;min-height:46px;font-size:11px;line-height:1.25;color:var(--muted);padding:2px}
+.legend{display:flex;align-items:center;gap:6px 10px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin:10px 2px 0}
+.ramp{display:inline-flex;gap:2px;vertical-align:middle}
+.ramp i{width:18px;height:10px;border-radius:2px;display:block}
+.legend .ring{display:inline-block;width:14px;height:10px;border:2px solid var(--stamp);border-radius:3px;vertical-align:middle}
+.gridhelp{margin:8px 2px 0;font-size:12px;color:var(--muted)}
+
+/* classement */
+.rank{list-style:none;margin:0;padding:0}
+.rank li+li{border-top:1px solid var(--line)}
+.rrow{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;padding:12px 14px}
+.rrow .n{font-family:var(--mono);color:var(--muted);font-size:13px}
+.rrow .w{display:block;font-weight:700}
+.rrow .s{display:block;font-size:12.5px;color:var(--muted)}
+.rrow .p{font-family:var(--mono);font-weight:700;font-size:17px;text-align:right;white-space:nowrap}
+.delta{display:block;font-family:var(--sans);font-size:12px;font-weight:400}
+.delta.down{color:var(--good)}.delta.up{color:var(--bad)}
+.rank .emptyrow{padding:14px;color:var(--muted)}
+.morewrap{margin-top:10px}
+
+/* fiche détail */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:var(--veil)}
+.sheet[hidden]{display:none}
+.sheet-panel{width:100%;max-width:720px;max-height:92%;overflow:auto;background:var(--stock);border-radius:16px 16px 0 0;padding:14px 16px 28px;display:grid;gap:14px;overscroll-behavior:contain}
+@keyframes up{from{transform:translateY(28px)}to{transform:none}}
+@media (prefers-reduced-motion: no-preference){.sheet-panel{animation:up .2s ease-out}}
+.sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet-top h2{font-size:19px}
+.sheet-top p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.bigp{font-size:34px;font-weight:700;line-height:1;margin:0;letter-spacing:-.01em}
+.bigp small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:6px;letter-spacing:0}
+.sheet h3{font-size:14px;margin:0 0 6px}
+.offer{padding:10px 0;display:grid;gap:4px}
+.offer+.offer{border-top:1px solid var(--line)}
+.offer .op{font-family:var(--mono);font-weight:700}
+.leg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13.5px;align-items:baseline}
+.leg .rt{font-family:var(--mono);font-weight:700}
+.leg .meta{color:var(--muted)}
+.kv{margin:0;font-size:13.5px;color:var(--muted)}
+.kv b{color:var(--ink);font-family:var(--mono)}
+.histlist{margin:0;padding:0;list-style:none;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted)}
+.histlist b{color:var(--ink);font-family:var(--mono)}
+
+/* relevé manuel et réglages */
+.owner{padding:14px;display:grid;gap:12px}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.counts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+.counts b{font-family:var(--mono)}
+.bar{height:6px;background:var(--inset);border-radius:3px;overflow:hidden}
+.bar[hidden]{display:none}
+.bar>i{display:block;height:100%;width:0;background:var(--h4);transition:width .3s}
+@media (prefers-reduced-motion: reduce){.bar>i{transition:none}}
+.msg{font-size:13.5px;border-radius:8px;padding:10px 12px;border:1px solid var(--stamp)}
+.msg[hidden]{display:none}
+details>summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+details>summary::-webkit-details-marker{display:none}
+details>summary span{color:var(--muted);font-weight:400;font-size:12.5px;text-align:right}
+.settings{display:grid;gap:14px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--stock);padding:10px 14px;border-radius:10px;font-size:13.5px;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px}
+
+/* vues et onglets : les kanji servent d'icônes (prix, dates, classement, réglages) */
+.view{display:flex;flex-direction:column;gap:20px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--stock);border-top:1px solid var(--line)}
+.tabs-in{display:flex;max-width:720px;margin:0 auto}
+.tab{flex:1 1 0;min-width:0;position:relative;border:0;background:transparent;padding:7px 4px 9px;display:grid;justify-items:center;gap:2px;color:var(--muted);font-size:11.5px;line-height:1.2}
+.tab .k{font-family:var(--jp);font-size:17px;line-height:1.1;letter-spacing:.06em}
+.tab[aria-current="page"]{color:var(--ink);font-weight:700}
+.tab[aria-current="page"] .k{color:var(--stamp)}
+.tab[aria-current="page"]::before{content:"";position:absolute;top:-1px;left:24%;right:24%;height:3px;background:var(--stamp);border-radius:0 0 3px 3px}
+.wide{display:block;width:100%}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--stock)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--stamp);border:1px solid var(--stamp);border-radius:3px;padding:1px 4px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+
+/* calendrier des prix : on touche un départ puis un retour */
+.calwrap{padding:14px 12px;display:grid;gap:12px}
+#cal{display:grid;gap:12px}
+.slots{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch}
+.slot{border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 10px;text-align:left;display:grid;gap:1px;min-width:0}
+.slot small{font-size:11.5px;color:var(--muted)}
+.slot b{font-size:15px}
+.slot[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.slot:disabled{opacity:.5;cursor:not-allowed}
+.slot-arr{align-self:center;color:var(--muted);font-family:var(--mono)}
+.months{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.months .sp{flex:1 1 0}
+.caltitle{margin:0;font-weight:700}
+.caltitle::first-letter{text-transform:uppercase}
+.dow,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow span{text-align:center;font-size:11px;color:var(--muted)}
+.day{position:relative;border:0;border-radius:6px;min-height:48px;padding:6px 0 4px;display:grid;align-content:start;justify-items:center;gap:2px;line-height:1.1;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.day b{font-size:14.5px}
+.day small{font-family:var(--mono);font-size:10.5px;font-variant-numeric:tabular-nums;min-height:11px}
+.day.inr{background:var(--inset);border-radius:0;box-shadow:-2px 0 0 var(--inset),2px 0 0 var(--inset)}
+.day.c1{background:var(--h1)}.day.c2{background:var(--h2)}.day.c3{background:var(--h3)}
+.day.c4{background:var(--h4);color:var(--on-h4)}.day.c5{background:var(--h5);color:var(--on-h5)}
+.day.c1,.day.c2,.day.c3,.day.c4,.day.c5{box-shadow:none}
+.day.closed{background-image:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
+.day:disabled{cursor:default;color:var(--muted)}
+.day:disabled:not(.inr){box-shadow:none}
+.day:disabled b{font-weight:400}
+.day.sel,.day.sel:disabled{background:var(--ink);color:var(--stock);box-shadow:none}
+.day.sel b{font-weight:700}
+.day.w::after,.cell.w::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--stamp)}
+.day.sel.w::after{background:var(--stock)}
+.calhint{margin:0;font-size:12.5px;color:var(--muted)}
+.calwrap .legend{margin:0}
+#rank li:first-child .n{color:var(--stamp);font-weight:700}
+body[data-view="dates"] .sub,body[data-view="classement"] .sub,body[data-view="releve"] .sub{display:none}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: no-preference){
+  .view{animation:vin .18s ease-out}
+  .day:not(:disabled):active,.tab:active{transform:scale(.96)}
+}
+.selbox{border-top:2px dashed var(--line);padding-top:12px;display:grid;gap:10px}
+.sel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.sel-dates{margin:0;font-weight:700;font-size:16px}
+.sel-sub{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.sel-price{margin:0;text-align:right;font-family:var(--mono);font-weight:700;font-size:22px;line-height:1.1;white-space:nowrap}
+.sel-price small{display:block;font-family:var(--sans);font-weight:400;font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* dates suivies */
+.wli{display:flex;align-items:stretch}
+.wli .rrow{flex:1 1 auto;min-width:0;grid-template-columns:1fr auto}
+.wli .p .s{font-family:var(--sans);font-weight:400}
+.unw{flex:none;width:46px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;line-height:1}
+.na.closed{border:1px dashed var(--line);border-radius:4px;font-size:10.5px}
+.cell.cur{outline:2.5px solid var(--ink);outline-offset:1px}
+.legend .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--stamp);vertical-align:middle}
+footer p{margin:0;max-width:70ch}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <div class="brand"><h1>Vols Japon 2027</h1><span class="yuki" title="Nihon yuki : à destination du Japon" aria-hidden="true">日本ゆき</span></div>
+      <p class="sub" id="updated">Bruxelles, Paris ou Amsterdam vers le Japon, à l’automne 2027.</p>
+    </div>
+    <button type="button" class="btn quiet" id="share">Copier le résumé</button>
+  </header>
+
+  <nav class="scope" id="scope" aria-label="Filtres"></nav>
+  <div class="panel" id="filters" hidden>
+    <div class="fld" id="fTypeFld"><span class="lab">Type de voyage</span><div class="chips" id="chType"></div></div>
+    <div class="fld"><span class="lab">Escales par trajet</span><div class="chips" id="chStops"></div></div>
+    <div class="two">
+      <div class="fld"><label for="fMaxH">Durée max par trajet</label><select id="fMaxH"><option value="0">Sans limite</option><option value="16">16 h</option><option value="20">20 h</option><option value="24">24 h</option><option value="30">30 h</option></select></div>
+      <div class="fld"><label for="fMaxP">Budget max par personne (€)</label><input type="number" id="fMaxP" min="0" step="50" inputmode="numeric" placeholder="Sans limite"></div>
+    </div>
+    <div class="fld"><label for="fAirline">Compagnie</label><select id="fAirline"></select></div>
+    <p class="note">Les filtres s’appliquent au billet, à la grille et au classement. Ils portent sur les offres les moins chères gardées pour chaque date.</p>
+    <div><button type="button" class="btn quiet" id="fReset">Effacer les filtres</button></div>
+  </div>
+
+  <div class="view" id="v-prix">
+  <section class="ticket fresh" id="best" aria-live="polite"></section>
+
+  <section aria-labelledby="hWatch" id="watchSec" hidden>
+    <div class="sec-head"><h2 id="hWatch">Dates suivies</h2><span class="sec-note" id="watchNote"></span></div>
+    <ul class="rank card" id="watch"></ul>
+  </section>
+
+  <section aria-labelledby="hFeed">
+    <div class="sec-head"><h2 id="hFeed">Quoi de neuf</h2><span class="sec-note" id="feedNote"></span></div>
+    <ul class="feed card" id="feed"></ul>
+  </section>
+  </div>
+
+  <div class="view" id="v-dates" hidden>
+  <section aria-labelledby="hCal">
+    <div class="sec-head"><h2 id="hCal">Choisir des dates</h2><span class="sec-note">un départ, puis un retour</span></div>
+    <div class="card calwrap">
+      <div id="cal"></div>
+      <div class="selbox" id="sel" hidden></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hGrid">
+    <div class="sec-head"><h2 id="hGrid">Grille des dates</h2><span class="sec-note">départ en colonne, retour en ligne</span></div>
+    <div class="card gridwrap">
+      <div class="scroll"><table class="grid" id="grid"></table></div>
+      <div class="legend" id="legend"></div>
+      <p class="gridhelp">Prix le plus bas en € par personne, avec la durée du séjour. Touche un prix pour voir les vols. « Ouvre le… » : billets pas encore en vente. « À venir » : sera lu au prochain relevé. ↓ ou ↑ : prix en baisse ou en hausse depuis le relevé précédent.</p>
+    </div>
+  </section>
+  </div>
+
+  <div class="view" id="v-classement" hidden>
+  <section aria-labelledby="hRank">
+    <div class="sec-head"><h2 id="hRank">Classement des dates</h2><span class="sec-note" id="rankNote"></span></div>
+    <ol class="rank card" id="rank"></ol>
+    <div class="morewrap"><button type="button" class="btn quiet" id="more" hidden>Afficher plus de dates</button></div>
+  </section>
+  </div>
+
+  <div class="view" id="v-releve" hidden>
+  <section aria-labelledby="hOwner" id="ownerSec" hidden>
+    <div class="sec-head"><h2 id="hOwner">Relevé et réglages</h2><span class="sec-note" id="cfgNote"></span></div>
+    <div class="card owner">
+      <p class="note" id="ownerNote">Les prix sont relevés automatiquement chaque vendredi matin. Ce bouton les rafraîchit entre deux relevés avec ton connecteur Firecrawl : 1 crédit par date lue.</p>
+      <div class="counts" id="counts"></div>
+      <button type="button" class="btn solid" id="run">Relever les prix</button>
+      <button type="button" class="btn quiet" id="stop" hidden>Arrêter après la lecture en cours</button>
+      <div class="bar" id="bar" hidden><i></i></div>
+      <p class="note" id="status" aria-live="polite"></p>
+      <div class="msg" id="msg" role="alert" hidden></div>
+      <details id="settings">
+        <summary>Réglages du relevé <span id="settingsHint"></span></summary>
+        <div class="settings">
+          <div class="fld"><span class="lab">Départ depuis</span><div class="chips" id="chOrigins"></div></div>
+          <div class="fld"><span class="lab">Arrivée au Japon (4 aéroports max)</span><div class="chips" id="chDests"></div></div>
+          <div class="fld"><span class="lab">Types de voyage relevés</span><div class="chips" id="chTypes"></div></div>
+          <div class="two">
+            <div class="fld"><label for="stopDays">Jours sur l’étape</label><input type="number" id="stopDays" min="1" max="15" inputmode="numeric"></div>
+            <div class="fld"><label for="stopPos">Étape placée</label><select id="stopPos"><option value="avant">avant le Japon</option><option value="apres">après le Japon</option></select></div>
+          </div>
+          <div class="two">
+            <div class="fld"><label for="winStart">Départ au plus tôt</label><input type="date" id="winStart"></div>
+            <div class="fld"><label for="winEnd">Retour au plus tard</label><input type="date" id="winEnd"></div>
+          </div>
+          <div class="two">
+            <div class="fld"><label for="minDays">Séjour le plus court (jours)</label><input type="number" id="minDays" min="20" max="60" inputmode="numeric"></div>
+            <div class="fld"><label for="maxDays">Séjour le plus long (jours)</label><input type="number" id="maxDays" min="20" max="90" inputmode="numeric"></div>
+          </div>
+          <div class="fld"><label for="step">Pas de la grille : un départ et un retour possibles tous les</label><select id="step"><option value="7">7 jours</option><option value="5">5 jours</option><option value="4">4 jours</option><option value="3">3 jours</option><option value="2">2 jours</option></select></div>
+          <div class="two">
+            <div class="fld"><label for="maxAuto">Dates lues par relevé automatique</label><input type="number" id="maxAuto" min="1" max="40" inputmode="numeric"></div>
+            <div class="fld"><label for="maxRun">Dates lues par relevé manuel</label><input type="number" id="maxRun" min="1" max="40" inputmode="numeric"></div>
+          </div>
+          <p class="note" id="planNote"></p>
+          <p class="note">Le relevé automatique suit ces réglages et relit d’abord les dates suivies. Plus il y a de dates, plus il consomme de crédits Firecrawl.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+  </div>
+
+  <footer>
+    <p>Prix lus sur Kayak, qui compare plus de 320 compagnies et agences, pour 1 adulte en classe économique, souvent sans bagage en soute. Le prix final se vérifie sur le site de réservation.</p>
+    <p>Les compagnies ouvrent leurs ventes 330 à 360 jours avant le vol : une date n’apparaît dans la grille qu’une fois son vol retour en vente.</p>
+    <p>Relevé automatique prévu chaque vendredi matin. Un prix de plus de 30 jours sort de la grille jusqu’à sa prochaine lecture.</p>
+  </footer>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheetPanel"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script id="core">
+/* ---------- Vols Japon 2027 : logique commune a la page et au script de releve ---------- */
+var DAY = 86400000;
+var SALE_HORIZON = 350;   // un vol retour est en general en vente jusqu'a ~350 jours a l'avance
+var MIN_DAYS = 20;        // sejour minimum demande
+var MAX_WATCH = 24;       // dates suivies au plus
+var KEEP_OFFERS = 10;     // offres les moins cheres gardees par lecture (plus la moins chere par ville et par nombre d'escales)
+var CITY = {BRU:'BRU',CRL:'BRU',CDG:'PAR',ORY:'PAR',BVA:'PAR',AMS:'AMS'};
+var DEFAULT_CFG = {origins:['BRU','PAR','AMS'], dests:['TYO','OSA','NGO','FUK'], types:['rt'], stopDays:4, stopPos:'avant',
+  winStart:'2027-09-20', winEnd:'2027-11-30', step:7, minDays:20, maxDays:45, maxRun:12, maxAuto:12, watch:[]};
+
+function d2t(s){ var p=String(s).split('-'); return Date.UTC(+p[0],+p[1]-1,+p[2]); }
+function t2d(t){ return new Date(t).toISOString().slice(0,10); }
+function addDays(s,n){ return t2d(d2t(s)+n*DAY); }
+function diffDays(a,b){ return Math.round((d2t(b)-d2t(a))/DAY); }
+function num(s){ return parseInt(String(s).replace(/[^\d]/g,''),10); }
+
+function normCfg(c){
+  c=c||{}; var o={}, k, a;
+  for(k in DEFAULT_CFG) o[k]=Array.isArray(DEFAULT_CFG[k])?DEFAULT_CFG[k].slice():DEFAULT_CFG[k];
+  function arr(v,ok){ if(!Array.isArray(v)) return null; var r=[]; v.forEach(function(x){ if(ok(x)&&r.indexOf(x)<0) r.push(x); }); return r.length?r:null; }
+  function int(v,lo,hi,d){ v=parseInt(v,10); return v>=lo&&v<=hi?v:d; }
+  var re3=/^[A-Z]{3}$/, reT=/^(rt|via-[A-Z]{3})$/, reD=/^\d{4}-\d\d-\d\d$/;
+  if((a=arr(c.origins,function(x){return re3.test(x);}))) o.origins=a.slice(0,4);
+  if((a=arr(c.dests,function(x){return re3.test(x);}))) o.dests=a.slice(0,4);
+  if((a=arr(c.types,function(x){return reT.test(x);}))) o.types=a.slice(0,5);
+  if(reD.test(c.winStart)) o.winStart=c.winStart;
+  if(reD.test(c.winEnd)) o.winEnd=c.winEnd;
+  if(c.stopPos==='apres'||c.stopPos==='avant') o.stopPos=c.stopPos;
+  o.stopDays=int(c.stopDays,1,15,o.stopDays); o.step=int(c.step,1,14,o.step);
+  o.minDays=int(c.minDays,MIN_DAYS,60,o.minDays); o.maxDays=int(c.maxDays,o.minDays,90,Math.max(o.minDays,o.maxDays));
+  o.maxRun=int(c.maxRun,1,40,o.maxRun); o.maxAuto=int(c.maxAuto,1,40,o.maxAuto);
+  // dates suivies : couples depart/retour choisis a la main, relus a chaque releve
+  if(Array.isArray(c.watch)) c.watch.forEach(function(w){
+    if(!w||o.watch.length>=MAX_WATCH||!reD.test(w.dep)||!reD.test(w.ret)) return;
+    var n=diffDays(w.dep,w.ret);
+    if(!(n>=MIN_DAYS&&n<=120)||isWatched(o,w.dep,w.ret)) return;
+    o.watch.push({dep:w.dep,ret:w.ret});
+  });
+  return o;
+}
+function isWatched(cfg,dep,ret){ return ((cfg&&cfg.watch)||[]).some(function(w){return w.dep===dep&&w.ret===ret;}); }
+function searchKey(j){
+  var k=[j.type,j.dep,j.ret,j.origins.join('.'),j.dests.join('.')];
+  if(j.type!=='rt') k.push(j.stopPos+j.stopDays);
+  return k.join('_');
+}
+function kayakUrl(j){
+  var O=j.origins.join(','), D=j.dests.join(','), b='https://www.kayak.fr/flights/';
+  if(j.type==='rt') return b+O+'-'+D+'/'+j.dep+'/'+j.ret+'?sort=price_a';
+  var S=j.type.slice(4);
+  if(j.stopPos==='apres') return b+O+'-'+D+'/'+j.dep+'/'+D+'-'+S+'/'+addDays(j.ret,-j.stopDays)+'/'+S+'-'+O+'/'+j.ret+'?sort=price_a';
+  return b+O+'-'+S+'/'+j.dep+'/'+S+'-'+D+'/'+addDays(j.dep,j.stopDays)+'/'+D+'-'+O+'/'+j.ret+'?sort=price_a';
+}
+function makeJob(type,dep,ret,cfg,today){
+  var j={type:type,dep:dep,ret:ret,days:diffDays(dep,ret),origins:cfg.origins.slice(),dests:cfg.dests.slice(),stopDays:cfg.stopDays,stopPos:cfg.stopPos};
+  j.key=searchKey(j); j.url=kayakUrl(j);
+  j.onSale=diffDays(today,ret)<=SALE_HORIZON;
+  j.opens=j.onSale?null:addDays(ret,-SALE_HORIZON);
+  return j;
+}
+/* recherches a faire : d'abord les dates suivies (choisies a la main), puis la grille des dates, ou departs et retours
+   tombent sur les memes jours (un tous les "step" jours a partir de winStart) : une recherche par couple depart/retour
+   dont la duree est entre minDays et maxDays, et par type de voyage */
+function planSearches(cfg,today){
+  var jobs=[], seen={}, step=Math.max(1,cfg.step), lo=Math.max(MIN_DAYS,cfg.minDays), dep, ret, d, t;
+  if(!cfg.origins.length||!cfg.dests.length||!cfg.types.length) return jobs;
+  function add(type,dep,ret,watch){
+    if(type!=='rt'&&diffDays(dep,ret)-cfg.stopDays<15) return;
+    var j=makeJob(type,dep,ret,cfg,today);
+    if(seen[j.key]){ if(watch) seen[j.key].watch=true; return; }
+    if(jobs.length>=600) return;
+    if(watch) j.watch=true;
+    seen[j.key]=j; jobs.push(j);
+  }
+  (cfg.watch||[]).forEach(function(w){ for(t=0;t<cfg.types.length;t++) add(cfg.types[t],w.dep,w.ret,true); });
+  if(d2t(cfg.winEnd)-d2t(cfg.winStart)>200*DAY) return jobs;
+  for(dep=cfg.winStart; d2t(dep)<=d2t(cfg.winEnd); dep=addDays(dep,step)){
+    for(ret=dep; d2t(ret)<=d2t(cfg.winEnd); ret=addDays(ret,step)){
+      d=diffDays(dep,ret);
+      if(d<lo) continue;
+      if(d>cfg.maxDays) break;
+      for(t=0;t<cfg.types.length;t++) add(cfg.types[t],dep,ret,false);
+    }
+  }
+  return jobs;
+}
+function parseLeg(raw){
+  var leg={airline:(raw.match(/^([^\]]*)\]/)||[,''])[1].trim()};
+  var tm=raw.match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})(\+\d)?/);
+  if(tm){ leg.dep=tm[1]; leg.arr=tm[2]; leg.plus=tm[3]||''; }
+  var ap=[], via=[], lines=raw.split('\n');
+  for(var i=0;i<lines.length;i++){
+    var l=lines[i].trim(), m;
+    if((m=l.match(/^([A-Z]{3})[A-ZÀ-ÖØ-Þ]/))&&l.length>4&&ap.length<2) ap.push(m[1]);
+    else if((m=l.match(/^([A-Z]{3})\s+Escale/))) via.push(m[1]);
+    else if(/^\d+h \d{1,2}min$/.test(l)) leg.dur=l.replace('min','');
+    else if(l==='direct') leg.stops=0;
+    else if((m=l.match(/^(\d+) escales?$/))) leg.stops=+m[1];
+  }
+  leg.from=ap[0]||''; leg.to=ap[1]||''; leg.via=via;
+  return leg;
+}
+function maxStops(o){ var m=0; (o.legs||[]).forEach(function(l){ var s=l.stops===undefined?9:l.stops; if(s>m) m=s; }); return m; }
+/* garde les offres les moins cheres, plus la moins chere de chaque ville de depart, sans escale et a une escale au plus */
+function selectOffers(all){
+  var list=(all||[]).filter(function(o){return o&&o.price>0&&Array.isArray(o.legs)&&o.legs.length;}).slice().sort(function(a,b){return a.price-b.price;});
+  var keep=[], need={BRU:1,PAR:1,AMS:1,s0:1,s1:1}, i, o, c, s;
+  for(i=0;i<list.length;i++){
+    o=list[i]; c=CITY[o.legs[0].from]; s=maxStops(o);
+    var take=i<KEEP_OFFERS;
+    if(c&&need[c]){ need[c]=0; take=true; }
+    if(s===0&&need.s0){ need.s0=0; take=true; }
+    if(s<=1&&need.s1){ need.s1=0; take=true; }
+    if(take) keep.push({price:o.price,legs:o.legs});
+  }
+  return keep;
+}
+/* lit le texte d'une page de resultats Kayak : offres triees par prix + prix "des" par aeroport et par nombre d'escales */
+function parseKayak(md){
+  var out={offers:[],byAirport:{},byStops:{},min:null,seen:0};
+  if(typeof md!=='string') return out;
+  var SEP='Consulter le résultat suivant', N='([\\d\\u202f\\u00a0 ]+)\\u20ac', cut=md.indexOf(SEP), side=cut>0?md.slice(0,cut):'', m;
+  var reA=new RegExp('([A-Z]{3}): [^\\n]+\\n+seul\\n+'+N,'g');
+  while((m=reA.exec(side))) out.byAirport[m[1]]=num(m[2]);
+  if((m=side.match(new RegExp('Vol direct\\n+'+N)))) out.byStops.s0=num(m[1]);
+  if((m=side.match(new RegExp('\\n1 escale\\n+'+N)))) out.byStops.s1=num(m[1]);
+  if((m=side.match(new RegExp('2 escales et \\+\\n+'+N)))) out.byStops.s2=num(m[1]);
+  var blocks=md.split(SEP).slice(1), seen={}, all=[], reP=new RegExp('\\['+N+'\\]\\(https:\\/\\/www\\.kayak\\.[a-z.]+\\/book');
+  for(var b=0;b<blocks.length;b++){
+    var pm=blocks[b].match(reP);
+    if(!pm) continue;
+    var price=num(pm[1]); if(!(price>=200&&price<=20000)) continue;
+    var legs=blocks[b].slice(0,pm.index).split(/\n\s*\d+\. !\[/).slice(1).map(parseLeg);
+    if(!legs.length||!legs[0].from||!legs[0].to) continue;
+    var sig=price+'|'+legs.map(function(l){return l.from+l.to+l.dep+l.airline;}).join('|');
+    if(seen[sig]) continue; seen[sig]=1;
+    all.push({price:price,legs:legs});
+  }
+  out.seen=all.length;
+  out.offers=selectOffers(all);
+  if(out.offers.length) out.min=out.offers[0].price;
+  return out;
+}
+/* retrouve {markdown, metadata} quelle que soit la forme de la reponse du connecteur */
+function findDoc(x,depth){
+  depth=depth||0; if(x==null||depth>6) return null;
+  if(typeof x==='string'){
+    var c=x.charAt(0);
+    if(c==='{'||c==='['){ try{ return findDoc(JSON.parse(x),depth+1); }catch(e){} }
+    return null;
+  }
+  if(Array.isArray(x)){ for(var i=0;i<x.length;i++){ var a=findDoc(x[i],depth+1); if(a) return a; } return null; }
+  if(typeof x==='object'){
+    if(typeof x.markdown==='string') return x;
+    var keys=['payload','structuredContent','data','content','text','result'];
+    for(var k=0;k<keys.length;k++){ if(x[keys[k]]!=null){ var v=findDoc(x[keys[k]],depth+1); if(v) return v; } }
+  }
+  return null;
+}
+function buildDoc(job,parsed,prev,nowMs){
+  var hist=(prev&&Array.isArray(prev.hist)?prev.hist.slice(-39):[]);
+  var doc={key:job.key,type:job.type,dep:job.dep,ret:job.ret,days:job.days,origins:job.origins,dests:job.dests,
+    stopDays:job.type==='rt'?0:job.stopDays,stopPos:job.type==='rt'?'':job.stopPos,url:job.url,
+    status:parsed.min?'ok':'vide',min:parsed.min||0,offers:parsed.offers,byAirport:parsed.byAirport,byStops:parsed.byStops||{},fetchedAt:nowMs};
+  if(parsed.min) hist.push({t:nowMs,min:parsed.min});
+  doc.hist=hist;
+  return doc;
+}
+
+</script>
+<script>
+(function(){
+'use strict';
+var ON_SITE=/github\.io$/.test(location.hostname), ART_URL=ON_SITE?location.origin+location.pathname:'https://claude.ai/artifact/YGF6MrhyJoYM6HDC1pbHLL';
+var SEED={"v":3,"updated":1794552103893,"date":"2026-11-13","cfg":{"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"types":["rt"],"stopDays":4,"stopPos":"avant","winStart":"2027-09-20","winEnd":"2027-11-30","step":7,"minDays":20,"maxDays":45,"maxRun":12,"maxAuto":12},"planned":26,"closed":20,"runs":[{"d":"2026-11-12","t":1794511719569,"n":8,"best":{"key":"rt_2027-09-27_2027-10-27_BRU.PAR.AMS_TYO.OSA.NGO.FUK","p":807,"dep":"2027-09-27","ret":"2027-10-27"}},{"d":"2026-11-13","t":1794552103893,"n":1,"best":{"key":"rt_2027-09-27_2027-10-27_BRU.PAR.AMS_TYO.OSA.NGO.FUK","p":807,"dep":"2027-09-27","ret":"2027-10-27"}}],"readings":{"rt_2027-09-20_2027-10-20_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-09-20_2027-10-20_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-09-20","ret":"2027-10-20","days":30,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-09-20/2027-10-20?sort=price_a","status":"ok","min":840,"offers":[{"price":840,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"07:00","plus":"+1","stops":1,"dur":"28h 30","from":"NRT","to":"CDG","via":["HAN"]}]},{"price":842,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"16:35","arr":"07:00","plus":"+1","stops":1,"dur":"21h 25","from":"HND","to":"CDG","via":["HAN"]}]},{"price":869,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"07:00","plus":"+1","stops":2,"dur":"28h 30","from":"NRT","to":"CDG","via":["SGN"]}]},{"price":1020,"legs":[{"airline":"Lufthansa","dep":"11:50","arr":"09:35","plus":"+1","stops":1,"dur":"14h 45","from":"BRU","to":"NGO","via":["FRA"]},{"airline":"Lufthansa","dep":"07:20","arr":"22:30","plus":"","stops":2,"dur":"22h 10","from":"NGO","to":"BRU","via":["HND"]}]},{"price":1020,"legs":[{"airline":"Lufthansa","dep":"10:35","arr":"09:35","plus":"+1","stops":1,"dur":"16h 00","from":"BRU","to":"NGO","via":["FRA"]},{"airline":"Lufthansa","dep":"07:20","arr":"22:30","plus":"","stops":2,"dur":"22h 10","from":"NGO","to":"BRU","via":["HND"]}]},{"price":1020,"legs":[{"airline":"Lufthansa","dep":"08:35","arr":"09:35","plus":"+1","stops":1,"dur":"18h 00","from":"BRU","to":"NGO","via":["FRA"]},{"airline":"Lufthansa","dep":"07:20","arr":"22:30","plus":"","stops":2,"dur":"22h 10","from":"NGO","to":"BRU","via":["HND"]}]},{"price":1020,"legs":[{"airline":"Lufthansa","dep":"07:00","arr":"09:35","plus":"+1","stops":1,"dur":"19h 35","from":"BRU","to":"NGO","via":["FRA"]},{"airline":"Lufthansa","dep":"07:20","arr":"22:30","plus":"","stops":2,"dur":"22h 10","from":"NGO","to":"BRU","via":["HND"]}]},{"price":1057,"legs":[{"airline":"EVA Air","dep":"11:20","arr":"11:20","plus":"+1","stops":1,"dur":"17h 00","from":"CDG","to":"FUK","via":["TPE"]},{"airline":"EVA Air","dep":"19:20","arr":"08:30","plus":"+1","stops":1,"dur":"20h 10","from":"FUK","to":"CDG","via":["TPE"]}]},{"price":1058,"legs":[{"airline":"EVA Air","dep":"11:20","arr":"18:20","plus":"+1","stops":1,"dur":"24h 00","from":"CDG","to":"FUK","via":["TPE"]},{"airline":"EVA Air","dep":"19:20","arr":"08:30","plus":"+1","stops":1,"dur":"20h 10","from":"FUK","to":"CDG","via":["TPE"]}]},{"price":1058,"legs":[{"airline":"EVA Air","dep":"11:20","arr":"11:20","plus":"+1","stops":1,"dur":"17h 00","from":"CDG","to":"FUK","via":["TPE"]},{"airline":"EVA Air","dep":"12:20","arr":"08:30","plus":"+1","stops":1,"dur":"27h 10","from":"FUK","to":"CDG","via":["TPE"]}]},{"price":1081,"legs":[{"airline":"Austrian Airlines","dep":"07:00","arr":"08:50","plus":"+1","stops":1,"dur":"18h 50","from":"AMS","to":"NRT","via":["VIE"]},{"airline":"Austrian Airlines","dep":"11:10","arr":"22:15","plus":"","stops":1,"dur":"18h 05","from":"NRT","to":"AMS","via":["VIE"]}]}],"byAirport":{"CDG":840,"AMS":1081,"BRU":1020,"ORY":1363,"NRT":840,"HND":840,"KIX":1256,"ITM":1255,"FUK":1057,"NGO":1020},"byStops":{"s0":1411,"s1":840,"s2":1255},"fetchedAt":1794490421170,"hist":[{"t":1794490421170,"min":840}]},"rt_2027-09-20_2027-10-28_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-09-20_2027-10-28_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-09-20","ret":"2027-10-28","days":38,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-09-20/2027-10-28?sort=price_a","status":"ok","min":914,"offers":[{"price":914,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"06:45","plus":"+1","stops":1,"dur":"28h 15","from":"NRT","to":"CDG","via":["SGN"]}]},{"price":916,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"16:35","arr":"07:00","plus":"+1","stops":1,"dur":"21h 25","from":"HND","to":"CDG","via":["HAN"]}]},{"price":963,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"12:45","plus":"+1","stops":1,"dur":"18h 50","from":"BRU","to":"NRT","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:00","arr":"07:05","plus":"+1","stops":1,"dur":"20h 05","from":"NRT","to":"BRU","via":["AUH"]}]},{"price":963,"legs":[{"airline":"Emirates","dep":"15:20","arr":"17:35","plus":"+1","stops":1,"dur":"19h 15","from":"BRU","to":"NRT","via":["DXB"]},{"airline":"Emirates","dep":"00:05","arr":"13:20","plus":"","stops":1,"dur":"20h 15","from":"HND","to":"BRU","via":["DXB"]}]},{"price":963,"legs":[{"airline":"Emirates","dep":"15:20","arr":"17:35","plus":"+1","stops":1,"dur":"19h 15","from":"BRU","to":"NRT","via":["DXB"]},{"airline":"Emirates","dep":"22:30","arr":"13:20","plus":"+1","stops":1,"dur":"21h 50","from":"NRT","to":"BRU","via":["DXB"]}]},{"price":963,"legs":[{"airline":"Emirates","dep":"15:20","arr":"17:35","plus":"+1","stops":1,"dur":"19h 15","from":"BRU","to":"NRT","via":["DXB"]},{"airline":"Emirates","dep":"21:30","arr":"13:20","plus":"+1","stops":1,"dur":"22h 50","from":"NRT","to":"BRU","via":["DXB"]}]},{"price":977,"legs":[{"airline":"China Eastern","dep":"20:15","arr":"21:00","plus":"+1","stops":1,"dur":"17h 45","from":"AMS","to":"KIX","via":["PVG"]},{"airline":"China Eastern","dep":"09:30","arr":"18:30","plus":"","stops":1,"dur":"16h 00","from":"KIX","to":"AMS","via":["PVG"]}]},{"price":993,"legs":[{"airline":"Lufthansa","dep":"11:50","arr":"09:35","plus":"+1","stops":1,"dur":"14h 45","from":"BRU","to":"NGO","via":["FRA"]},{"airline":"Lufthansa","dep":"11:30","arr":"22:30","plus":"","stops":1,"dur":"18h 00","from":"NGO","to":"BRU","via":["FRA"]}]},{"price":993,"legs":[{"airline":"Lufthansa","dep":"10:35","arr":"09:35","plus":"+1","stops":1,"dur":"16h 00","from":"BRU","to":"NGO","via":["FRA"]},{"airline":"Lufthansa","dep":"11:30","arr":"22:30","plus":"","stops":1,"dur":"18h 00","from":"NGO","to":"BRU","via":["FRA"]}]},{"price":996,"legs":[{"airline":"Lufthansa","dep":"11:20","arr":"09:35","plus":"+1","stops":1,"dur":"15h 15","from":"CDG","to":"NGO","via":["FRA"]},{"airline":"ANA","dep":"07:20","arr":"17:10","plus":"","stops":1,"dur":"16h 50","from":"NGO","to":"CDG","via":["HND"]}]}],"byAirport":{"CDG":914,"BRU":963,"AMS":977,"ORY":1076,"NRT":914,"HND":914,"KIX":977,"ITM":1040,"FUK":1083,"NGO":993,"UKB":1040},"byStops":{"s0":1492,"s1":914,"s2":1083},"fetchedAt":1794490421244,"hist":[{"t":1794490421244,"min":914}]},"rt_2027-09-27_2027-10-27_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-09-27_2027-10-27_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-09-27","ret":"2027-10-27","days":30,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-09-27/2027-10-27?sort=price_a","status":"ok","min":807,"offers":[{"price":807,"legs":[{"airline":"XiamenAir","dep":"12:20","arr":"13:45","plus":"+1","stops":1,"dur":"18h 25","from":"CDG","to":"NRT","via":["XMN"]},{"airline":"XiamenAir","dep":"14:55","arr":"06:55","plus":"+1","stops":1,"dur":"23h 00","from":"NRT","to":"CDG","via":["XMN"]}]},{"price":833,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"12:45","plus":"+1","stops":1,"dur":"18h 50","from":"BRU","to":"NRT","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:00","arr":"07:05","plus":"+1","stops":1,"dur":"20h 05","from":"NRT","to":"BRU","via":["AUH"]}]},{"price":876,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"11:50","plus":"+1","stops":1,"dur":"17h 55","from":"BRU","to":"KIX","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:40","arr":"07:05","plus":"+1","stops":1,"dur":"19h 25","from":"KIX","to":"BRU","via":["AUH"]}]},{"price":886,"legs":[{"airline":"XiamenAir","dep":"12:20","arr":"20:10","plus":"+1","stops":2,"dur":"24h 50","from":"CDG","to":"NGO","via":["XMN"]},{"airline":"Japan Airlines","dep":"07:50","arr":"06:55","plus":"+1","stops":2,"dur":"30h 05","from":"NGO","to":"CDG","via":[]}]},{"price":888,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"20:00","plus":"+1","stops":1,"dur":"15h 30","from":"AMS","to":"FUK","via":["ICN"]},{"airline":"Korean Air","dep":"21:05","arr":"18:55","plus":"+1","stops":1,"dur":"28h 50","from":"FUK","to":"AMS","via":["ICN"]}]},{"price":888,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"20:00","plus":"+1","stops":1,"dur":"15h 30","from":"AMS","to":"FUK","via":["ICN"]},{"airline":"Korean Air","dep":"16:25","arr":"18:55","plus":"+1","stops":1,"dur":"33h 30","from":"FUK","to":"AMS","via":["ICN"]}]},{"price":894,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"NRT","via":["ICN"]},{"airline":"Korean Air","dep":"19:45","arr":"18:55","plus":"+1","stops":1,"dur":"30h 10","from":"NRT","to":"AMS","via":["ICN"]}]},{"price":895,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"NRT","via":["ICN"]},{"airline":"Korean Air","dep":"17:20","arr":"18:55","plus":"+1","stops":1,"dur":"32h 35","from":"NRT","to":"AMS","via":["ICN"]}]},{"price":895,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"NRT","via":["ICN"]},{"airline":"Korean Air","dep":"14:00","arr":"18:55","plus":"+1","stops":1,"dur":"35h 55","from":"NRT","to":"AMS","via":["ICN"]}]},{"price":895,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"NGO","via":["ICN"]},{"airline":"Korean Air","dep":"13:40","arr":"18:55","plus":"+1","stops":1,"dur":"36h 15","from":"NGO","to":"AMS","via":["ICN"]}]}],"byAirport":{"CDG":807,"BRU":833,"AMS":888,"ORY":1109,"CRL":1190,"BVA":1274,"NRT":807,"HND":933,"KIX":876,"ITM":1135,"NGO":886,"FUK":888,"UKB":931},"byStops":{"s0":1190,"s1":807,"s2":886},"fetchedAt":1794490421188,"hist":[{"t":1794490421188,"min":807}]},"rt_2027-09-20_2027-10-11_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-09-20_2027-10-11_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-09-20","ret":"2027-10-11","days":21,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-09-20/2027-10-11?sort=price_a","status":"ok","min":834,"offers":[{"price":834,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"06:45","plus":"+1","stops":1,"dur":"28h 15","from":"NRT","to":"CDG","via":["SGN"]}]},{"price":835,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"16:35","arr":"07:00","plus":"+1","stops":1,"dur":"21h 25","from":"HND","to":"CDG","via":["HAN"]}]},{"price":882,"legs":[{"airline":"XiamenAir","dep":"12:20","arr":"13:45","plus":"+1","stops":1,"dur":"18h 25","from":"CDG","to":"NRT","via":["XMN"]},{"airline":"Vietnam Airlines","dep":"16:35","arr":"07:00","plus":"+1","stops":1,"dur":"21h 25","from":"HND","to":"CDG","via":["HAN"]}]},{"price":1034,"legs":[{"airline":"Iberia","dep":"17:20","arr":"18:35","plus":"+1","stops":1,"dur":"18h 15","from":"ORY","to":"NRT","via":["MAD"]},{"airline":"Iberia","dep":"22:10","arr":"11:55","plus":"+1","stops":1,"dur":"20h 45","from":"NRT","to":"CDG","via":["MAD"]}]},{"price":1034,"legs":[{"airline":"Iberia","dep":"17:20","arr":"18:35","plus":"+1","stops":1,"dur":"18h 15","from":"ORY","to":"NRT","via":["MAD"]},{"airline":"Iberia","dep":"22:10","arr":"11:55","plus":"+1","stops":1,"dur":"20h 45","from":"NRT","to":"ORY","via":["MAD"]}]},{"price":1036,"legs":[{"airline":"Iberia","dep":"14:20","arr":"18:35","plus":"+1","stops":1,"dur":"21h 15","from":"ORY","to":"NRT","via":["MAD"]},{"airline":"Iberia","dep":"22:10","arr":"11:55","plus":"+1","stops":1,"dur":"20h 45","from":"NRT","to":"ORY","via":["MAD"]}]},{"price":1037,"legs":[{"airline":"Iberia","dep":"12:45","arr":"18:35","plus":"+1","stops":1,"dur":"22h 50","from":"CDG","to":"NRT","via":["MAD"]},{"airline":"Iberia","dep":"22:10","arr":"11:55","plus":"+1","stops":1,"dur":"20h 45","from":"NRT","to":"ORY","via":["MAD"]}]},{"price":1063,"legs":[{"airline":"Austrian Airlines","dep":"06:50","arr":"08:50","plus":"+1","stops":1,"dur":"19h 00","from":"BRU","to":"NRT","via":["VIE"]},{"airline":"Austrian Airlines","dep":"11:10","arr":"23:10","plus":"","stops":1,"dur":"19h 00","from":"NRT","to":"BRU","via":["VIE"]}]},{"price":1064,"legs":[{"airline":"ANA","dep":"06:25","arr":"06:55","plus":"+1","stops":1,"dur":"17h 30","from":"CDG","to":"HND","via":["MUC"]},{"airline":"ANA","dep":"09:35","arr":"17:10","plus":"","stops":0,"dur":"14h 35","from":"HND","to":"CDG","via":[]}]},{"price":1065,"legs":[{"airline":"ANA","dep":"21:00","arr":"06:55","plus":"+2","stops":1,"dur":"26h 55","from":"CDG","to":"HND","via":["MUC"]},{"airline":"ANA","dep":"09:35","arr":"17:10","plus":"","stops":0,"dur":"14h 35","from":"HND","to":"CDG","via":[]}]},{"price":1081,"legs":[{"airline":"Austrian Airlines","dep":"07:00","arr":"08:50","plus":"+1","stops":1,"dur":"18h 50","from":"AMS","to":"NRT","via":["VIE"]},{"airline":"Austrian Airlines","dep":"11:10","arr":"22:15","plus":"","stops":1,"dur":"18h 05","from":"NRT","to":"AMS","via":["VIE"]}]}],"byAirport":{"CDG":834,"BRU":1063,"ORY":1034,"AMS":1081,"BVA":1209,"NRT":834,"HND":834,"KIX":1455,"ITM":1453,"FUK":1299,"NGO":1085},"byStops":{"s0":1394,"s1":834,"s2":1141},"fetchedAt":1794511166568,"hist":[{"t":1794511166568,"min":834}]},"rt_2027-09-20_2027-10-18_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-09-20_2027-10-18_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-09-20","ret":"2027-10-18","days":28,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-09-20/2027-10-18?sort=price_a","status":"ok","min":840,"offers":[{"price":840,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"07:00","plus":"+1","stops":1,"dur":"28h 30","from":"NRT","to":"CDG","via":["HAN"]}]},{"price":842,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"16:35","arr":"07:00","plus":"+1","stops":1,"dur":"21h 25","from":"HND","to":"CDG","via":["HAN"]}]},{"price":858,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"11:50","plus":"+1","stops":1,"dur":"17h 55","from":"BRU","to":"KIX","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:40","arr":"07:05","plus":"+1","stops":1,"dur":"19h 25","from":"KIX","to":"BRU","via":["AUH"]}]},{"price":869,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"07:00","plus":"+1","stops":2,"dur":"28h 30","from":"NRT","to":"CDG","via":["SGN"]}]},{"price":880,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"06:45","plus":"+1","stops":1,"dur":"28h 15","from":"NRT","to":"CDG","via":["SGN"]}]},{"price":977,"legs":[{"airline":"China Eastern","dep":"20:15","arr":"21:00","plus":"+1","stops":1,"dur":"17h 45","from":"AMS","to":"KIX","via":["PVG"]},{"airline":"China Eastern","dep":"09:30","arr":"18:30","plus":"","stops":1,"dur":"16h 00","from":"KIX","to":"AMS","via":["PVG"]}]},{"price":977,"legs":[{"airline":"China Eastern","dep":"20:15","arr":"21:00","plus":"+1","stops":1,"dur":"17h 45","from":"AMS","to":"KIX","via":["PVG"]},{"airline":"China Eastern","dep":"14:20","arr":"18:30","plus":"+1","stops":1,"dur":"35h 10","from":"KIX","to":"AMS","via":["PVG"]}]},{"price":977,"legs":[{"airline":"China Eastern","dep":"20:15","arr":"21:00","plus":"+1","stops":1,"dur":"17h 45","from":"AMS","to":"KIX","via":["PVG"]},{"airline":"China Eastern","dep":"13:10","arr":"18:30","plus":"+1","stops":1,"dur":"36h 20","from":"KIX","to":"AMS","via":["PVG"]}]},{"price":994,"legs":[{"airline":"Lufthansa","dep":"11:20","arr":"09:35","plus":"+1","stops":1,"dur":"15h 15","from":"CDG","to":"NGO","via":["FRA"]},{"airline":"ANA","dep":"07:20","arr":"17:10","plus":"","stops":1,"dur":"16h 50","from":"NGO","to":"CDG","via":["HND"]}]},{"price":994,"legs":[{"airline":"Lufthansa","dep":"10:30","arr":"09:35","plus":"+1","stops":1,"dur":"16h 05","from":"CDG","to":"NGO","via":["FRA"]},{"airline":"ANA","dep":"07:20","arr":"17:10","plus":"","stops":1,"dur":"16h 50","from":"NGO","to":"CDG","via":["HND"]}]}],"byAirport":{"CDG":840,"AMS":977,"BRU":858,"ORY":1363,"KIX":858,"NRT":840,"HND":840,"ITM":1040,"NGO":994,"FUK":1031,"UKB":1174},"byStops":{"s0":1366,"s1":840,"s2":1036},"fetchedAt":1794511167655,"hist":[{"t":1794511167655,"min":840}]},"rt_2027-09-20_2027-10-25_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-09-20_2027-10-25_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-09-20","ret":"2027-10-25","days":35,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-09-20/2027-10-25?sort=price_a","status":"ok","min":832,"offers":[{"price":832,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"12:45","plus":"+1","stops":1,"dur":"18h 50","from":"BRU","to":"NRT","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:00","arr":"07:05","plus":"+1","stops":1,"dur":"20h 05","from":"NRT","to":"BRU","via":["AUH"]}]},{"price":858,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"11:50","plus":"+1","stops":1,"dur":"17h 55","from":"BRU","to":"KIX","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:40","arr":"07:05","plus":"+1","stops":1,"dur":"19h 25","from":"KIX","to":"BRU","via":["AUH"]}]},{"price":880,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"06:45","plus":"+1","stops":1,"dur":"28h 15","from":"NRT","to":"CDG","via":["SGN"]}]},{"price":904,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"06:45","plus":"+1","stops":2,"dur":"28h 15","from":"NRT","to":"CDG","via":["HAN"]}]},{"price":937,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"16:35","arr":"07:00","plus":"+1","stops":1,"dur":"21h 25","from":"HND","to":"CDG","via":["HAN"]}]},{"price":973,"legs":[{"airline":"Turkish Airlines","dep":"07:20","arr":"08:55","plus":"+1","stops":1,"dur":"18h 35","from":"BRU","to":"NRT","via":["IST"]},{"airline":"Turkish Airlines","dep":"10:25","arr":"21:50","plus":"","stops":1,"dur":"18h 25","from":"NRT","to":"BRU","via":["IST"]}]},{"price":973,"legs":[{"airline":"Turkish Airlines","dep":"14:30","arr":"19:10","plus":"+1","stops":1,"dur":"21h 40","from":"BRU","to":"NRT","via":["IST"]},{"airline":"Turkish Airlines","dep":"10:25","arr":"21:50","plus":"","stops":1,"dur":"18h 25","from":"NRT","to":"BRU","via":["IST"]}]},{"price":977,"legs":[{"airline":"China Eastern","dep":"20:15","arr":"21:00","plus":"+1","stops":1,"dur":"17h 45","from":"AMS","to":"KIX","via":["PVG"]},{"airline":"China Eastern","dep":"09:30","arr":"18:30","plus":"","stops":1,"dur":"16h 00","from":"KIX","to":"AMS","via":["PVG"]}]},{"price":978,"legs":[{"airline":"Turkish Airlines","dep":"18:50","arr":"19:10","plus":"+1","stops":1,"dur":"17h 20","from":"BRU","to":"NRT","via":["IST"]},{"airline":"Turkish Airlines","dep":"10:25","arr":"21:50","plus":"","stops":1,"dur":"18h 25","from":"NRT","to":"BRU","via":["IST"]}]},{"price":978,"legs":[{"airline":"Turkish Airlines","dep":"18:50","arr":"19:20","plus":"+1","stops":1,"dur":"17h 30","from":"BRU","to":"HND","via":["IST"]},{"airline":"Turkish Airlines","dep":"10:25","arr":"21:50","plus":"","stops":1,"dur":"18h 25","from":"NRT","to":"BRU","via":["IST"]}]}],"byAirport":{"CDG":880,"BRU":832,"AMS":977,"ORY":1281,"NRT":832,"HND":880,"KIX":858,"ITM":1041,"FUK":1201,"NGO":996,"UKB":1041},"byStops":{"s0":1324,"s1":832,"s2":1078},"fetchedAt":1794511169484,"hist":[{"t":1794511169484,"min":832}]},"rt_2027-09-27_2027-10-18_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-09-27_2027-10-18_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-09-27","ret":"2027-10-18","days":21,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-09-27/2027-10-18?sort=price_a","status":"ok","min":877,"offers":[{"price":877,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"07:35","plus":"+2","stops":1,"dur":"34h 35","from":"CDG","to":"FUK","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"10:00","arr":"07:00","plus":"+1","stops":1,"dur":"28h 00","from":"FUK","to":"CDG","via":["HAN"]}]},{"price":880,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"07:00","plus":"+1","stops":1,"dur":"28h 30","from":"NRT","to":"CDG","via":["HAN"]}]},{"price":882,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"16:35","arr":"07:00","plus":"+1","stops":1,"dur":"21h 25","from":"HND","to":"CDG","via":["HAN"]}]},{"price":889,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"20:00","plus":"+1","stops":1,"dur":"15h 30","from":"AMS","to":"FUK","via":["ICN"]},{"airline":"Korean Air","dep":"21:05","arr":"18:55","plus":"+1","stops":1,"dur":"28h 50","from":"FUK","to":"AMS","via":["ICN"]}]},{"price":889,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"20:00","plus":"+1","stops":1,"dur":"15h 30","from":"AMS","to":"FUK","via":["ICN"]},{"airline":"Korean Air","dep":"16:25","arr":"18:55","plus":"+1","stops":1,"dur":"33h 30","from":"FUK","to":"AMS","via":["ICN"]}]},{"price":994,"legs":[{"airline":"Lufthansa","dep":"11:20","arr":"09:35","plus":"+1","stops":1,"dur":"15h 15","from":"CDG","to":"NGO","via":["FRA"]},{"airline":"ANA","dep":"07:20","arr":"17:10","plus":"","stops":1,"dur":"16h 50","from":"NGO","to":"CDG","via":["HND"]}]},{"price":994,"legs":[{"airline":"Lufthansa","dep":"10:30","arr":"09:35","plus":"+1","stops":1,"dur":"16h 05","from":"CDG","to":"NGO","via":["FRA"]},{"airline":"ANA","dep":"07:20","arr":"17:10","plus":"","stops":1,"dur":"16h 50","from":"NGO","to":"CDG","via":["HND"]}]},{"price":994,"legs":[{"airline":"Lufthansa","dep":"07:20","arr":"09:35","plus":"+1","stops":1,"dur":"19h 15","from":"CDG","to":"NGO","via":["FRA"]},{"airline":"ANA","dep":"07:20","arr":"17:10","plus":"","stops":1,"dur":"16h 50","from":"NGO","to":"CDG","via":["HND"]}]},{"price":1016,"legs":[{"airline":"Turkish Airlines","dep":"18:50","arr":"19:10","plus":"+1","stops":1,"dur":"17h 20","from":"AMS","to":"NRT","via":["IST"]},{"airline":"Turkish Airlines","dep":"10:25","arr":"22:50","plus":"","stops":1,"dur":"19h 25","from":"NRT","to":"AMS","via":["IST"]}]},{"price":1018,"legs":[{"airline":"Turkish Airlines","dep":"07:15","arr":"08:55","plus":"+1","stops":1,"dur":"18h 40","from":"AMS","to":"NRT","via":["IST"]},{"airline":"Turkish Airlines","dep":"10:25","arr":"21:45","plus":"","stops":1,"dur":"18h 20","from":"NRT","to":"AMS","via":["IST"]}]},{"price":1063,"legs":[{"airline":"Austrian Airlines","dep":"06:50","arr":"08:50","plus":"+1","stops":1,"dur":"19h 00","from":"BRU","to":"NRT","via":["VIE"]},{"airline":"Austrian Airlines","dep":"11:10","arr":"23:10","plus":"","stops":1,"dur":"19h 00","from":"NRT","to":"BRU","via":["VIE"]}]}],"byAirport":{"CDG":877,"AMS":889,"BRU":1063,"BVA":1246,"ORY":1049,"NRT":880,"HND":880,"KIX":1363,"NGO":994,"FUK":877,"ITM":1363,"UKB":1365},"byStops":{"s0":1300,"s1":877,"s2":1049},"fetchedAt":1794511166612,"hist":[{"t":1794511166612,"min":877}]},"rt_2027-09-27_2027-10-25_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-09-27_2027-10-25_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-09-27","ret":"2027-10-25","days":28,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-09-27/2027-10-25?sort=price_a","status":"ok","min":819,"offers":[{"price":819,"legs":[{"airline":"Iberia","dep":"15:30","arr":"18:35","plus":"+1","stops":1,"dur":"20h 05","from":"BRU","to":"NRT","via":["MAD"]},{"airline":"Iberia","dep":"22:10","arr":"11:25","plus":"+1","stops":1,"dur":"20h 15","from":"NRT","to":"BRU","via":["MAD"]}]},{"price":819,"legs":[{"airline":"Iberia","dep":"12:05","arr":"18:35","plus":"+1","stops":1,"dur":"23h 30","from":"BRU","to":"NRT","via":["MAD"]},{"airline":"Iberia","dep":"22:10","arr":"11:25","plus":"+1","stops":1,"dur":"20h 15","from":"NRT","to":"BRU","via":["MAD"]}]},{"price":833,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"12:45","plus":"+1","stops":1,"dur":"18h 50","from":"BRU","to":"NRT","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:00","arr":"07:05","plus":"+1","stops":1,"dur":"20h 05","from":"NRT","to":"BRU","via":["AUH"]}]},{"price":858,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"11:50","plus":"+1","stops":1,"dur":"17h 55","from":"BRU","to":"KIX","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:40","arr":"07:05","plus":"+1","stops":1,"dur":"19h 25","from":"KIX","to":"BRU","via":["AUH"]}]},{"price":871,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:05","plus":"+1","stops":1,"dur":"16h 35","from":"AMS","to":"NRT","via":["ICN"]},{"airline":"Korean Air","dep":"02:00","arr":"18:55","plus":"","stops":1,"dur":"23h 55","from":"HND","to":"AMS","via":["ICN"]}]},{"price":871,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"22:50","plus":"+1","stops":1,"dur":"18h 20","from":"AMS","to":"HND","via":["ICN"]},{"airline":"Korean Air","dep":"02:00","arr":"18:55","plus":"","stops":1,"dur":"23h 55","from":"HND","to":"AMS","via":["ICN"]}]},{"price":871,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"NRT","via":["ICN"]},{"airline":"Korean Air","dep":"14:00","arr":"18:55","plus":"+1","stops":1,"dur":"35h 55","from":"NRT","to":"AMS","via":["ICN"]}]},{"price":871,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"NRT","via":["ICN"]},{"airline":"Korean Air","dep":"12:50","arr":"18:55","plus":"+1","stops":1,"dur":"37h 05","from":"NRT","to":"AMS","via":["ICN"]}]},{"price":887,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"20:00","plus":"+1","stops":1,"dur":"15h 30","from":"AMS","to":"FUK","via":["ICN"]},{"airline":"Korean Air","dep":"21:05","arr":"18:55","plus":"+1","stops":1,"dur":"28h 50","from":"FUK","to":"AMS","via":["ICN"]}]},{"price":887,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"20:00","plus":"+1","stops":1,"dur":"15h 30","from":"AMS","to":"FUK","via":["ICN"]},{"airline":"Korean Air","dep":"16:25","arr":"18:55","plus":"+1","stops":1,"dur":"33h 30","from":"FUK","to":"AMS","via":["ICN"]}]},{"price":920,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"06:45","plus":"+1","stops":1,"dur":"28h 15","from":"NRT","to":"CDG","via":["SGN"]}]}],"byAirport":{"CDG":920,"BRU":819,"AMS":871,"ORY":1015,"CRL":1175,"BVA":1269,"NRT":819,"HND":871,"KIX":858,"ITM":1038,"NGO":994,"FUK":887,"UKB":891},"byStops":{"s0":1328,"s1":819,"s2":1078},"fetchedAt":1794511169125,"hist":[{"t":1794511169125,"min":819}]},"rt_2027-10-04_2027-10-25_BRU.PAR.AMS_TYO.OSA.NGO.FUK":{"key":"rt_2027-10-04_2027-10-25_BRU.PAR.AMS_TYO.OSA.NGO.FUK","type":"rt","dep":"2027-10-04","ret":"2027-10-25","days":21,"origins":["BRU","PAR","AMS"],"dests":["TYO","OSA","NGO","FUK"],"stopDays":0,"stopPos":"","url":"https://www.kayak.fr/flights/BRU,PAR,AMS-TYO,OSA,NGO,FUK/2027-10-04/2027-10-25?sort=price_a","status":"ok","min":875,"offers":[{"price":875,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"17:05","plus":"+2","stops":1,"dur":"36h 35","from":"AMS","to":"KIX","via":["ICN"]},{"airline":"Korean Air","dep":"09:05","arr":"18:55","plus":"","stops":1,"dur":"16h 50","from":"KIX","to":"AMS","via":["ICN"]}]},{"price":875,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"10:55","plus":"+2","stops":1,"dur":"30h 25","from":"AMS","to":"UKB","via":["ICN"]},{"airline":"Korean Air","dep":"02:15","arr":"18:55","plus":"","stops":1,"dur":"23h 40","from":"KIX","to":"AMS","via":["ICN"]}]},{"price":875,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"17:45","plus":"+2","stops":1,"dur":"37h 15","from":"AMS","to":"UKB","via":["ICN"]},{"airline":"Korean Air","dep":"09:05","arr":"18:55","plus":"","stops":1,"dur":"16h 50","from":"KIX","to":"AMS","via":["ICN"]}]},{"price":883,"legs":[{"airline":"Etihad Airways","dep":"10:55","arr":"12:45","plus":"+1","stops":1,"dur":"18h 50","from":"BRU","to":"NRT","via":["AUH"]},{"airline":"Etihad Airways","dep":"18:00","arr":"07:05","plus":"+1","stops":1,"dur":"20h 05","from":"NRT","to":"BRU","via":["AUH"]}]},{"price":889,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"KIX","via":["ICN"]},{"airline":"Korean Air","dep":"18:55","arr":"18:55","plus":"+1","stops":1,"dur":"31h 00","from":"UKB","to":"AMS","via":["ICN"]}]},{"price":889,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"20:00","plus":"+1","stops":1,"dur":"15h 30","from":"AMS","to":"FUK","via":["ICN"]},{"airline":"Korean Air","dep":"16:25","arr":"18:55","plus":"+1","stops":1,"dur":"33h 30","from":"FUK","to":"AMS","via":["ICN"]}]},{"price":889,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"NGO","via":["ICN"]},{"airline":"Korean Air","dep":"13:40","arr":"18:55","plus":"+1","stops":1,"dur":"36h 15","from":"NGO","to":"AMS","via":["ICN"]}]},{"price":891,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:00","plus":"+1","stops":1,"dur":"16h 30","from":"AMS","to":"KIX","via":["ICN"]},{"airline":"Korean Air","dep":"02:15","arr":"18:55","plus":"","stops":1,"dur":"23h 40","from":"KIX","to":"AMS","via":["ICN"]}]},{"price":891,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"10:55","plus":"+2","stops":1,"dur":"30h 25","from":"AMS","to":"UKB","via":["ICN"]},{"airline":"Korean Air","dep":"09:05","arr":"18:55","plus":"","stops":1,"dur":"16h 50","from":"KIX","to":"AMS","via":["ICN"]}]},{"price":892,"legs":[{"airline":"Korean Air","dep":"21:30","arr":"21:35","plus":"+1","stops":1,"dur":"17h 05","from":"AMS","to":"KIX","via":["ICN"]},{"airline":"Korean Air","dep":"09:05","arr":"18:55","plus":"","stops":1,"dur":"16h 50","from":"KIX","to":"AMS","via":["ICN"]}]},{"price":901,"legs":[{"airline":"Vietnam Airlines","dep":"14:00","arr":"15:05","plus":"+1","stops":1,"dur":"18h 05","from":"CDG","to":"HND","via":["HAN"]},{"airline":"Vietnam Airlines","dep":"09:30","arr":"06:45","plus":"+1","stops":1,"dur":"28h 15","from":"NRT","to":"CDG","via":["SGN"]}]}],"byAirport":{"CDG":901,"AMS":875,"BRU":883,"ORY":1022,"CRL":1510,"BVA":1288,"NRT":883,"KIX":875,"HND":901,"ITM":1030,"NGO":889,"FUK":889,"UKB":875},"byStops":{"s0":1352,"s1":875,"s2":1047},"fetchedAt":1794552101315,"hist":[{"t":1794552101315,"min":875}]}},"news":[{"title":"Taxe de départ du Japon triplée","text":"Depuis le 1er juillet 2026, la taxe de départ est passée de 1 000 à 3 000 yens par personne. Elle est perçue avec le billet d’avion : elle est déjà comprise dans les prix relevés ici.","url":"https://www.nippon.com/en/news/yjj2026062900565/","source":"Nippon.com (Jiji Press)","date":"2026-07-01","run":"2026-11-12"},{"title":"Autorisation JESTA : rien à demander pour l’instant","text":"Le Japon prépare une autorisation de voyage en ligne pour les visiteurs dispensés de visa. La loi a été promulguée le 5 juin 2026 et fixe une entrée en vigueur au plus tard le 31 mars 2029, avec un lancement visé pendant l’exercice 2028. À revérifier avant un départ à l’automne 2027.","url":"https://visasnews.com/en/jesta-what-we-know-about-japans-future-electronic-travel-authorization/","source":"VisasNews","date":"2026-06-05","run":"2026-11-12"},{"title":"Un seul vol sans escale depuis Bruxelles","text":"ANA relie Bruxelles et Tokyo-Narita sans escale, 3 fois par semaine d’après l’horaire publié. Le filtre « Sans escale » montre le prix des vols directs quand ils sont en vente.","url":"https://www.flightsfrom.com/NRT-BRU","source":"FlightsFrom","date":"2026-11-12","run":"2026-11-12"}]};
+var ORIGINS=[['BRU','Bruxelles'],['PAR','Paris'],['AMS','Amsterdam']];
+var DESTS=[['TYO','Tokyo'],['OSA','Osaka'],['NGO','Nagoya'],['FUK','Fukuoka'],['CTS','Sapporo'],['OKA','Okinawa']];
+var TYPES=[['rt','Aller-retour'],['via-SEL','Via Séoul'],['via-PUS','Via Busan'],['via-BJS','Via Pékin'],['via-SHA','Via Shanghai']];
+var TYPE_LABEL={}; TYPES.forEach(function(t){TYPE_LABEL[t[0]]=t[1];});
+var CITY={BRU:'BRU',CRL:'BRU',CDG:'PAR',ORY:'PAR',BVA:'PAR',AMS:'AMS'};
+var CITY_NAME={BRU:'Bruxelles',PAR:'Paris',AMS:'Amsterdam'};
+var AP={BRU:'Bruxelles',CRL:'Charleroi',CDG:'Paris-CDG',ORY:'Paris-Orly',BVA:'Beauvais',AMS:'Amsterdam',NRT:'Tokyo-Narita',HND:'Tokyo-Haneda',
+  KIX:'Osaka-Kansai',ITM:'Osaka-Itami',UKB:'Kobe',NGO:'Nagoya',FUK:'Fukuoka',CTS:'Sapporo',OKA:'Okinawa',ICN:'Séoul-Incheon',GMP:'Séoul-Gimpo',
+  PUS:'Busan',PEK:'Pékin',PKX:'Pékin-Daxing',PVG:'Shanghai-Pudong',SHA:'Shanghai-Hongqiao'};
+var FRESH_MS=20*3600*1000, STALE_MS=30*DAY, LS_F='vj27.filters', LS_S='vj27.sel', RE_D=/^\d{4}-\d\d-\d\d$/, AUTO_DOW=5;
+var VIEWS=[['prix','Prix','価格'],['dates','Dates','日程'],['classement','Classement','順位'],['releve','Relevé','設定']];
+var MONTHS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+var SKY={PAR:'pari',TYO:'tyoa',OSA:'osaa'};
+
+var cfg=normCfg({}), cfgFrom='defaut', readings={}, runs=[], news=[], fileStamp=0;
+var db=null, mcp=null, isOwner=false, running=false, stopAsked=false, shown=8, sheetKey=null, lastFocus=null, feedAll=false, cfgTimer=null, cfgPending=false, cfgChain=Promise.resolve();
+var F=loadF(), S=loadSel(), view='prix', calMonth=null, calFocus=null, lastSay='', hashLock=null;
+var today=new Date().toISOString().slice(0,10);
+var $=function(id){return document.getElementById(id);};
+
+/* ---------- petits outils ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function eur(n){n=Math.round(+n)||0; return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €';}
+var fD=new Intl.DateTimeFormat('fr-BE',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+var fS=new Intl.DateTimeFormat('fr-BE',{day:'numeric',month:'short',timeZone:'UTC'});
+var fT=new Intl.DateTimeFormat('fr-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+var fY=new Intl.DateTimeFormat('fr-BE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+var fM=new Intl.DateTimeFormat('fr-BE',{month:'long',year:'numeric',timeZone:'UTC'});
+var fL=new Intl.DateTimeFormat('fr-BE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+function dl(s){return fD.format(new Date(d2t(s)));}
+function ds(s){return fS.format(new Date(d2t(s)));}
+function ago(t){var h=(Date.now()-t)/3600000; if(h<1) return 'à l’instant'; if(h<24) return 'il y a '+Math.round(h)+' h'; var d=Math.round(h/24); return 'il y a '+d+' jour'+(d>1?'s':'');}
+function apName(c){return AP[c]||c||'';}
+function fin(t){return /\.$/.test(t)?t:t+'.';}
+function loadF(){
+  var d={city:'tous',type:'tous',stops:'all',maxH:0,maxP:0,airline:'',pax:1}, s={};
+  try{s=JSON.parse(localStorage.getItem(LS_F)||'{}')||{};}catch(e){}
+  if(CITY_NAME[s.city]) d.city=s.city;
+  if(s.stops==='0'||s.stops==='1') d.stops=s.stops;
+  if(s.maxH>0) d.maxH=+s.maxH||0;
+  if(s.maxP>0) d.maxP=+s.maxP||0;
+  if(s.pax>=1&&s.pax<=9) d.pax=Math.round(+s.pax)||1;
+  return d;
+}
+function saveF(){try{localStorage.setItem(LS_F,JSON.stringify({city:F.city,stops:F.stops,maxH:F.maxH,maxP:F.maxP,pax:F.pax}));}catch(e){}}
+function withF(over,fn){var keep=F, o={}, k; for(k in F) o[k]=F[k]; for(k in over) o[k]=over[k]; F=o; try{return fn();}finally{F=keep;}}
+function toast(t){var el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){el.hidden=true;},3200);}
+function chips(el,items,isOn,onTap){
+  el.innerHTML=items.map(function(it){return '<button type="button" class="chip" data-v="'+esc(it[0])+'" aria-pressed="'+(isOn(it[0])?'true':'false')+'">'+esc(it[1])+'</button>';}).join('');
+  el.onclick=function(e){var b=e.target.closest('.chip'); if(b&&b.hasAttribute('data-v')) onTap(b.getAttribute('data-v'));};
+}
+
+/* ---------- données ---------- */
+function mergeHist(a,b){
+  var m={}; (a||[]).concat(b||[]).forEach(function(h){ if(h&&h.t&&h.min>0){ var d=t2d(h.t); if(!m[d]||h.t>m[d].t) m[d]={t:h.t,min:h.min}; } });
+  return Object.keys(m).sort().map(function(d){return m[d];});
+}
+function ingest(r){
+  var reD=/^\d{4}-\d\d-\d\d$/;
+  if(!r||typeof r.key!=='string'||!reD.test(r.dep)||!reD.test(r.ret)||typeof r.type!=='string') return;
+  var cur=readings[r.key], keep=(!cur||(r.fetchedAt||0)>=(cur.fetchedAt||0))?r:cur, o={}, k;
+  for(k in keep) o[k]=keep[k];
+  // les données partagées ne sont pas de confiance : on ne garde que des nombres et des liens Kayak
+  o.min=Math.round(+o.min)||0; o.fetchedAt=+o.fetchedAt||0; o.days=diffDays(o.dep,o.ret);
+  o.stopDays=Math.round(+o.stopDays)||0;
+  o.offers=(Array.isArray(o.offers)?o.offers:[]).filter(function(f){return f&&Array.isArray(f.legs)&&f.legs.length&&+f.price>0;}).map(function(f){return {price:Math.round(+f.price),legs:f.legs};});
+  var ba={}, bs={}; for(k in (o.byAirport||{})){ if(/^[A-Z]{3}$/.test(k)&&+o.byAirport[k]>0) ba[k]=Math.round(+o.byAirport[k]); }
+  ['s0','s1','s2'].forEach(function(q){ if(o.byStops&&+o.byStops[q]>0) bs[q]=Math.round(+o.byStops[q]); });
+  o.byAirport=ba; o.byStops=bs;
+  if(!Array.isArray(o.origins)) o.origins=cfg.origins.slice();
+  if(!Array.isArray(o.dests)) o.dests=cfg.dests.slice();
+  if(!/^https:\/\/www\.kayak\.[a-z.]+\//.test(o.url||'')){ try{o.url=kayakUrl(o);}catch(e){o.url='https://www.kayak.fr/flights';} }
+  o.hist=mergeHist(cur&&cur.hist,r.hist);
+  readings[r.key]=o;
+}
+function ingestFile(j){
+  if(!j||typeof j!=='object'||!j.readings) return;
+  for(var k in j.readings) ingest(j.readings[k]);
+  var up=+j.updated||0;
+  if(up<fileStamp) return;
+  fileStamp=up;
+  if(Array.isArray(j.runs)) runs=j.runs.filter(function(x){return x&&x.d&&x.t;});
+  if(Array.isArray(j.news)) news=j.news;
+  if(j.cfg&&(cfgFrom==='defaut'||cfgFrom==='fichier')){ cfg=normCfg(j.cfg); cfgFrom='fichier'; }
+}
+function inWindow(r){return (d2t(r.dep)>=d2t(cfg.winStart)&&d2t(r.ret)<=d2t(cfg.winEnd))||isWatched(cfg,r.dep,r.ret);}
+function current(r){return !!r&&r.days>=MIN_DAYS&&inWindow(r)&&d2t(r.ret)>=d2t(today)&&Date.now()-(r.fetchedAt||0)<STALE_MS;}
+function visible(r){return current(r)&&r.status==='ok'&&r.min>0;}
+function lastUpdate(){var t=0,k; for(k in readings){ if(current(readings[k])&&readings[k].fetchedAt>t) t=readings[k].fetchedAt; } return t;}
+
+/* ---------- filtres ---------- */
+function hrs(d){var m=/(\d+)h\s*(\d+)/.exec(d||''); return m?(+m[1])+(+m[2])/60:0;}
+function offerOk(o){
+  var L=o&&o.legs||[]; if(!L.length) return false;
+  if(F.city!=='tous'&&CITY[L[0].from]!==F.city) return false;
+  if(F.stops!=='all'){ var mx=+F.stops; if(L.some(function(l){return l.stops===undefined||l.stops>mx;})) return false; }
+  if(F.maxH&&L.some(function(l){return hrs(l.dur)>F.maxH;})) return false;
+  if(F.maxP&&o.price>F.maxP) return false;
+  if(F.airline&&!L.some(function(l){return l.airline===F.airline;})) return false;
+  return true;
+}
+function dims(){return (F.city!=='tous')+(F.stops!=='all')+(F.maxH>0)+(F.airline?1:0);}
+function extraCount(){return (F.type!=='tous')+(F.stops!=='all')+(F.maxH>0)+(F.maxP>0)+(F.airline?1:0);}
+/* offre la moins chère d'une lecture qui passe les filtres : {r,o,p}. o vaut null quand seul le prix « dès » de Kayak est connu */
+function pick(r){
+  if(!visible(r)) return null;
+  if(F.type!=='tous'&&r.type!==F.type) return null;
+  var offs=r.offers||[], i, p=0, c;
+  for(i=0;i<offs.length;i++){ if(offerOk(offs[i])) return {r:r,o:offs[i],p:offs[i].price}; }
+  if(dims()===1){
+    var bs=r.byStops||{};
+    if(F.stops==='0') p=bs.s0||0;
+    else if(F.stops==='1') p=Math.min(bs.s0||1e9,bs.s1||1e9), p=p<1e9?p:0;
+    else if(F.city!=='tous'){ for(c in (r.byAirport||{})){ if(CITY[c]===F.city&&(!p||r.byAirport[c]<p)) p=r.byAirport[c]; } }
+  }
+  if(p&&(!F.maxP||p<=F.maxP)) return {r:r,o:null,p:p};
+  return null;
+}
+function okList(){
+  var a=[],k,x; for(k in readings){ x=pick(readings[k]); if(x) a.push(x); }
+  a.sort(function(x,y){return x.p-y.p||d2t(x.r.dep)-d2t(y.r.dep);});
+  return a;
+}
+function japanIdx(r){return r.type==='rt'?0:(r.stopPos==='apres'?0:1);}
+function airlines(o){var a=[]; o.legs.forEach(function(l){ if(l.airline&&a.indexOf(l.airline)<0) a.push(l.airline); }); return a.join(' + ');}
+function stopsText(o){
+  var mx=0, un=false; o.legs.forEach(function(l){ if(l.stops===undefined) un=true; else if(l.stops>mx) mx=l.stops; });
+  if(un) return ''; return mx===0?'sans escale':(mx===1?'1 escale par trajet':mx+' escales au plus par trajet');
+}
+function typeText(r){
+  if(r.type==='rt') return 'Aller-retour';
+  return (TYPE_LABEL[r.type]||r.type)+', '+r.stopDays+' jours sur place '+(r.stopPos==='apres'?'après':'avant')+' le Japon';
+}
+function routeText(r,o){return o.legs[0].from+' → '+((o.legs[japanIdx(r)]||o.legs[0]).to);}
+function prevPoint(r){var h=r.hist||[]; return h.length>1?h[h.length-2]:null;}
+function deltaHtml(r,p){
+  var pv=prevPoint(r); if(!pv||p!==r.min) return '';
+  var df=r.min-pv.min; if(!df) return '';
+  return '<span class="delta '+(df<0?'down':'up')+'">'+(df<0?'↓ baisse de ':'↑ hausse de ')+eur(Math.abs(df))+'</span>';
+}
+
+/* ---------- courbe ---------- */
+function spark(pts,ring){
+  if(pts.length<2) return '';
+  var w=96,h=34,pad=6,lo=Infinity,hi=-Infinity; pts.forEach(function(p){ if(p.p<lo) lo=p.p; if(p.p>hi) hi=p.p; });
+  var xy=pts.map(function(p,i){ return [pad+i/(pts.length-1)*(w-2*pad), pad+(hi===lo?.5:(hi-p.p)/(hi-lo))*(h-2*pad)]; }), last=xy[xy.length-1];
+  var a=pts[0], b=pts[pts.length-1];
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img" aria-label="'+esc('Évolution : '+eur(a.p)+' le '+ds(t2d(a.t))+', '+eur(b.p)+' le '+ds(t2d(b.t)))+'">'+
+    '<polyline fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+xy.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>'+
+    '<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="4.5" fill="var(--stamp)" stroke="var(--'+ring+')" stroke-width="2"/></svg>';
+}
+
+/* ---------- en-tête et filtres ---------- */
+function drawHeader(n){
+  var t=lastUpdate();
+  $('updated').textContent=t?('Dernier relevé '+fT.format(new Date(t))+'. '+n+' date'+(n>1?'s':'')+' comparée'+(n>1?'s':'')+', séjours de '+MIN_DAYS+' jours au moins.'):'Bruxelles, Paris ou Amsterdam vers le Japon, à l’automne 2027.';
+}
+function drawScope(){
+  var items=[['tous','Tous les départs']].concat(cfg.origins.filter(function(c){return CITY_NAME[c];}).map(function(c){return [c,'Depuis '+CITY_NAME[c]];}));
+  if(!items.some(function(i){return i[0]===F.city;})) F.city='tous';
+  var n=extraCount();
+  $('scope').innerHTML=items.map(function(it){return '<button type="button" class="chip" data-city="'+esc(it[0])+'" aria-pressed="'+(it[0]===F.city?'true':'false')+'">'+esc(it[1])+'</button>';}).join('')+
+    '<button type="button" class="chip" id="moreF" aria-expanded="'+(!$('filters').hidden)+'" aria-controls="filters" aria-pressed="'+(n?'true':'false')+'">'+(n?n+' filtre'+(n>1?'s':'')+' en plus':'Plus de filtres')+'</button>';
+  var have={}, k; for(k in readings){ if(current(readings[k])) have[readings[k].type]=1; } cfg.types.forEach(function(t){have[t]=1;});
+  var types=[['tous','Tous']].concat(TYPES.filter(function(t){return have[t[0]];}));
+  if(!types.some(function(i){return i[0]===F.type;})) F.type='tous';
+  $('fTypeFld').hidden=types.length<3;
+  chips($('chType'),types,function(v){return v===F.type;},function(v){F.type=v;refilter();});
+  chips($('chStops'),[['all','Peu importe'],['1','1 au plus'],['0','Sans escale']],function(v){return v===F.stops;},function(v){F.stops=v;refilter();});
+  var al={}; for(k in readings){ var r=readings[k]; if(visible(r)) (r.offers||[]).forEach(function(o){(o.legs||[]).forEach(function(l){ if(l.airline) al[l.airline]=1; });}); }
+  var names=Object.keys(al).sort(); if(F.airline&&names.indexOf(F.airline)<0) names.push(F.airline);
+  $('fAirline').innerHTML='<option value="">Toutes</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(n===F.airline?' selected':'')+'>'+esc(n)+'</option>';}).join('');
+  $('fMaxH').value=String(F.maxH||0); if(document.activeElement!==$('fMaxP')) $('fMaxP').value=F.maxP||'';
+}
+function refilter(){ shown=8; saveF(); draw(); }
+
+/* ---------- billet « meilleur prix » ---------- */
+function field(k,v){return '<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>';}
+function linksFor(r,o,withDetail){
+  var h=withDetail?'<button type="button" class="btn solid" data-open="'+esc(r.key)+'">Voir les vols</button>':'';
+  h+='<a class="btn'+(withDetail?'':' solid')+'" href="'+esc(r.url)+'" target="_blank" rel="noopener">Ouvrir sur Kayak</a>';
+  if(r.type==='rt'&&o&&o.legs[0]&&o.legs[0].from&&o.legs[0].to){
+    var f=o.legs[0].from, t=o.legs[0].to;
+    h+='<a class="btn quiet" href="https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+f+' to '+t+' on '+r.dep+' through '+r.ret)+'&curr=EUR&hl=fr" target="_blank" rel="noopener">Google Flights</a>';
+    h+='<a class="btn quiet" href="https://www.skyscanner.fr/transport/vols/'+f.toLowerCase()+'/'+t.toLowerCase()+'/'+r.dep.slice(2).replace(/-/g,'')+'/'+r.ret.slice(2).replace(/-/g,'')+'/" target="_blank" rel="noopener">Skyscanner</a>';
+  }
+  return '<div class="links">'+h+'</div>';
+}
+function cityBests(){
+  var out=[]; cfg.origins.forEach(function(c){ if(!CITY_NAME[c]) return; var x=withF({city:c},function(){return okList()[0]||null;}); if(x) out.push({c:c,x:x}); });
+  return out;
+}
+function drawBest(list){
+  var el=$('best'), any=false, k;
+  if(!list.length){
+    for(k in readings){ if(visible(readings[k])){any=true;break;} }
+    el.innerHTML='<div class="t-main"><p class="t-kind">Meilleur prix trouvé</p><p class="empty">'+(any?'Aucun vol relevé ne passe ces filtres. Élargis un filtre pour retrouver des prix.':'Aucun prix relevé pour l’instant sur cette période.')+'</p></div>';
+    return;
+  }
+  var x=list[0], r=x.r, o=x.o, from=o?o.legs[0].from:'', to=o?(o.legs[japanIdx(r)]||o.legs[0]).to:'';
+  var scope=[]; if(F.city!=='tous') scope.push('depuis '+CITY_NAME[F.city]); if(F.type!=='tous') scope.push((TYPE_LABEL[F.type]||'').toLowerCase()); if(extraCount()-(F.type!=='tous')>0) scope.push('avec tes filtres');
+  var pts=runs.filter(function(u){return u.best&&u.best.p>0;}).map(function(u){return {t:u.t,p:u.best.p};});
+  var plain=F.city==='tous'&&extraCount()===0;
+  if(plain&&pts.length&&pts[pts.length-1].p!==x.p) pts.push({t:r.fetchedAt,p:x.p});
+  var h='<div class="t-main"><div class="t-head"><p class="t-kind">Meilleur prix trouvé'+(scope.length?'<small>'+esc(scope.join(', '))+'</small>':'')+'</p><span class="hanko" role="img" aria-label="Tampon japonais « saiyasu » : le moins cher">最安</span></div>';
+  h+='<div><div class="route"><span>'+esc(from||(F.city!=='tous'?F.city:'EUR'))+'</span><span class="arr" aria-hidden="true">→</span><span>'+esc(to||'JPN')+'</span></div>';
+  h+='<div class="route-names">'+(o?esc(apName(from)+' vers '+apName(to)):'Horaires et aéroports à voir sur Kayak')+'</div></div>';
+  h+='<dl class="fields">'+field('Aller',dl(r.dep))+field('Retour',dl(r.ret))+field('Séjour',r.days+' jours')+field('Vol',o?[airlines(o),stopsText(o)].filter(Boolean).join(', '):'sans escale')+(r.type==='rt'?'':field('Étape',typeText(r)))+'</dl>';
+  h+='<div class="price-row"><p class="price">'+eur(x.p)+'<small>'+(r.type==='rt'?'aller-retour':'les trois vols')+' par personne, relevé '+esc(ago(r.fetchedAt))+'</small></p>';
+  if(plain&&pts.length>1) h+='<div class="trend">'+spark(pts,'mint')+'depuis le '+esc(ds(t2d(pts[0].t)))+'</div>';
+  h+='</div></div><div class="perf" aria-hidden="true"></div><div class="t-stub">';
+  if(F.city==='tous'){
+    var cb=cityBests();
+    if(cb.length>1) h+='<div class="cities"><p>Le moins cher depuis chaque ville</p>'+cb.map(function(b){return '<button type="button" class="cityrow" data-city="'+b.c+'"><span>'+esc(CITY_NAME[b.c])+'<small>'+esc(dl(b.x.r.dep)+' → '+dl(b.x.r.ret))+'</small></span><b>'+eur(b.x.p)+'</b></button>';}).join('')+'</div>';
+  }
+  h+='<div class="pax"><span>Voyageurs<small>'+(F.pax>1?'environ '+eur(x.p*F.pax)+' pour '+F.pax+', si le tarif reste disponible pour tous':'ajoute tes amis pour voir le total')+'</small></span><span class="step"><button type="button" data-pax="-1" aria-label="Un voyageur de moins"'+(F.pax<=1?' disabled':'')+'>−</button><output aria-live="polite">'+F.pax+'</output><button type="button" data-pax="1" aria-label="Un voyageur de plus"'+(F.pax>=9?' disabled':'')+'>+</button></span></div>';
+  h+=linksFor(r,o,true)+'<button type="button" class="btn quiet wide" data-go="dates">Choisir d’autres dates dans le calendrier</button></div>';
+  el.innerHTML=h;
+}
+
+/* ---------- quoi de neuf ---------- */
+function drawFeed(){
+  var items=[], upd=lastUpdate(), k, fresh=[], prevRun=runs.length>1?runs[runs.length-2]:null, all=[];
+  for(k in readings){
+    var r=readings[k]; if(!visible(r)) continue; all.push(r);
+    var h=r.hist||[], last=h[h.length-1]; if(!last||upd-last.t>36*3600000) continue;
+    if(h.length>1){ var df=last.min-h[h.length-2].min; if(Math.abs(df)>=10) items.push({w:df<0?0:2,df:df,r:r,was:h[h.length-2]}); }
+    else if(prevRun&&last.t>prevRun.t+3600000) fresh.push(r);
+  }
+  items.sort(function(a,b){return a.w-b.w||a.df-b.df;});
+  var out=items.map(function(it){
+    var r=it.r, down=it.df<0;
+    return '<li><span class="mark '+(down?'down':'up')+'" aria-hidden="true">'+(down?'↓':'↑')+'</span><div><p class="t">'+(down?'Baisse de ':'Hausse de ')+eur(Math.abs(it.df))+'</p><p class="x"><button type="button" class="open" data-open="'+esc(r.key)+'">'+esc(dl(r.dep)+' → '+dl(r.ret))+'</button> est à '+eur(r.min)+', contre '+eur(it.was.min)+' le '+esc(fin(ds(t2d(it.was.t))))+'</p></div></li>';
+  });
+  if(fresh.length){
+    fresh.sort(function(a,b){return a.min-b.min;});
+    out.splice(Math.min(out.length,items.filter(function(i){return i.df<0;}).length),0,'<li><span class="mark" aria-hidden="true">+</span><div><p class="t">'+(fresh.length>1?fresh.length+' nouvelles dates en vente':'Une nouvelle date en vente')+'</p><p class="x">La moins chère : <button type="button" class="open" data-open="'+esc(fresh[0].key)+'">'+esc(dl(fresh[0].dep)+' → '+dl(fresh[0].ret))+'</button> à '+eur(fresh[0].min)+'.</p></div></li>');
+  }
+  if(!prevRun&&all.length){
+    all.sort(function(a,b){return a.min-b.min;});
+    out.push('<li><span class="mark" aria-hidden="true">1</span><div><p class="t">Premier relevé</p><p class="x">'+all.length+' date'+(all.length>1?'s':'')+' comparée'+(all.length>1?'s':'')+', de '+eur(all[0].min)+' à '+eur(all[all.length-1].min)+'. Les baisses et les hausses s’afficheront ici à partir du prochain relevé.</p></div></li>');
+  } else if(prevRun&&!items.length&&!fresh.length){
+    out.push('<li><span class="mark" aria-hidden="true">=</span><div><p class="t">Prix stables</p><p class="x">Aucun prix n’a bougé de 10 € ou plus depuis le relevé du '+esc(fin(ds(prevRun.d)))+'</p></div></li>');
+  }
+  var jobs=planSearches(cfg,today).filter(function(j){return !j.onSale;});
+  if(jobs.length){
+    var first=jobs.map(function(j){return j.opens;}).sort()[0], n=jobs.filter(function(j){return j.opens===first;}).length;
+    out.push('<li><span class="mark" aria-hidden="true">…</span><div><p class="t">'+jobs.length+' date'+(jobs.length>1?'s':'')+' pas encore en vente</p><p class="x">Prochaine ouverture vers le '+esc(fin(ds(first)+(n>1?' ('+n+' dates)':'')))+' Elles entreront dans la grille au relevé suivant.</p></div></li>');
+  }
+  news.slice(0,4).forEach(function(nw){
+    if(!nw||!/^https:\/\//.test(nw.url||'')) return;
+    out.push('<li><span class="mark" aria-hidden="true">i</span><div><p class="t">'+esc(nw.title)+'</p><p class="x">'+esc(nw.text)+' <a href="'+esc(nw.url)+'" target="_blank" rel="noopener">'+esc(nw.source||'Source')+'</a>'+(/^\d{4}-\d\d-\d\d$/.test(nw.date||'')?', '+esc(fY.format(new Date(d2t(nw.date)))):'')+'.</p></div></li>');
+  });
+  if(!out.length) out.push('<li><span class="mark" aria-hidden="true">·</span><div><p class="x">Rien à signaler pour l’instant.</p></div></li>');
+  var max=feedAll?out.length:5;
+  $('feed').innerHTML=out.slice(0,max).join('')+(out.length>max?'<li><span></span><div><button type="button" class="btn quiet" id="feedMore">Tout afficher ('+out.length+')</button></div></li>':'');
+  $('feedNote').textContent='prochain relevé '+dl(nextAuto());
+}
+
+/* ---------- grille des dates : une colonne par date de départ, une ligne par date de retour ---------- */
+function drawGrid(){
+  var jobs=planSearches(cfg,today), deps={}, rets={}, cell={}, k, lo=Infinity, hi=-Infinity;
+  function at(dep,ret){ var id=dep+'|'+ret; deps[dep]=1; rets[ret]=1; return cell[id]||(cell[id]={best:null,opens:null,todo:0,empty:0,cut:0}); }
+  jobs.forEach(function(j){
+    if(F.type!=='tous'&&j.type!==F.type) return;
+    var c=at(j.dep,j.ret);
+    if(!j.onSale){ if(!c.opens||j.opens<c.opens) c.opens=j.opens; }
+    else if(!current(readings[j.key])) c.todo++;
+  });
+  for(k in readings){
+    var r=readings[k]; if(!current(r)) continue;
+    if(F.type!=='tous'&&r.type!==F.type) continue;
+    var has=r.status==='ok'&&r.min>0;
+    if(!has&&!cell[r.dep+'|'+r.ret]) continue;   // lecture vide hors grille : pas de ligne pour elle
+    var c=at(r.dep,r.ret);
+    if(!has){ c.empty++; continue; }
+    var x=pick(r); if(!x){ c.cut++; continue; }
+    if(!c.best||x.p<c.best.p) c.best=x;
+  }
+  for(k in cell){ if(cell[k].best){ lo=Math.min(lo,cell[k].best.p); hi=Math.max(hi,cell[k].best.p); } }
+  var D=Object.keys(deps).sort(), R=Object.keys(rets).sort();
+  function head(d){ var p=dl(d).split(' '); return '<small>'+esc(p[0])+'</small>'+esc(p.slice(1).join(' ')); }
+  var h='<caption class="vh">Prix le plus bas en euros par personne : une colonne par date de départ, une ligne par date de retour</caption><thead><tr><th scope="col" class="d corner">Retour ↓<br>Départ →</th>'+D.map(function(d){return '<th scope="col">'+head(d)+'</th>';}).join('')+'</tr></thead><tbody>';
+  if(!D.length) h+='<tr><td><span class="na">Aucune date sur cette période</span></td></tr>';
+  R.forEach(function(ret){
+    h+='<tr><th scope="row" class="d">'+head(ret)+'</th>';
+    D.forEach(function(dep){
+      var c=cell[dep+'|'+ret];
+      if(!c) h+='<td></td>';
+      else if(c.best){
+        var x=c.best, cls=hi===lo?5:1+Math.min(4,Math.floor((hi-x.p)/(hi-lo)*5)), pv=prevPoint(x.r), df=pv&&x.p===x.r.min?x.r.min-pv.min:0, mv=Math.abs(df)>=10?(df<0?'↓':'↑'):'';
+        h+='<td><button type="button" class="cell c'+cls+(x.p===lo?' low':'')+(isWatched(cfg,dep,ret)?' w':'')+(S.dep===dep&&S.ret===ret?' cur':'')+'" data-open="'+esc(x.r.key)+'" title="'+esc(dl(dep)+' → '+dl(ret)+', '+x.r.days+' jours')+'" aria-label="'+esc(x.p+' euros, départ '+dl(dep)+', retour '+dl(ret)+', '+x.r.days+' jours'+(x.p===lo?', le moins cher':'')+(mv?(df<0?', en baisse de ':', en hausse de ')+Math.abs(df)+' euros':''))+'">'+x.p+'<small>'+x.r.days+' j'+(mv?' '+mv:'')+'</small></button></td>';
+      }
+      else if(c.cut) h+='<td><span class="na">filtré</span></td>';
+      else if(c.todo) h+='<td><span class="na">à venir</span></td>';
+      else if(c.opens) h+='<td><span class="na closed">ouvre le<br>'+esc(ds(c.opens))+'</span></td>';
+      else h+='<td><span class="na">aucun vol</span></td>';
+    });
+    h+='</tr>';
+  });
+  $('grid').innerHTML=h+'</tbody>';
+  $('legend').innerHTML=isFinite(lo)?('<span>moins cher '+eur(lo)+'</span><span class="ramp" aria-hidden="true"><i style="background:var(--h5)"></i><i style="background:var(--h4)"></i><i style="background:var(--h3)"></i><i style="background:var(--h2)"></i><i style="background:var(--h1)"></i></span><span>'+eur(hi)+' plus cher</span><span><span class="ring" aria-hidden="true"></span> le moins cher de la grille</span>'+((cfg.watch||[]).length?'<span><span class="dot" aria-hidden="true"></span> date suivie</span>':'')):'';
+}
+
+/* ---------- classement ---------- */
+function drawRank(list){
+  var el=$('rank');
+  $('rankNote').textContent=list.length?list.length+' date'+(list.length>1?'s':''):'';
+  if(!list.length){ el.innerHTML='<li class="emptyrow">Rien à classer pour l’instant.</li>'; $('more').hidden=true; return; }
+  el.innerHTML=list.slice(0,shown).map(function(x,i){
+    var r=x.r, o=x.o;
+    return '<li><button type="button" class="rrow" data-open="'+esc(r.key)+'"><span class="n">'+(i+1)+'</span><span><span class="w">'+esc(dl(r.dep)+' → '+dl(r.ret))+(isWatched(cfg,r.dep,r.ret)?'<span class="tag">suivie</span>':'')+'</span><span class="s">'+esc(r.days+' jours, '+(o?routeText(r,o)+', '+airlines(o):'sans escale')+(r.type==='rt'?'':', '+(TYPE_LABEL[r.type]||'').toLowerCase())+(x.p>list[0].p?', +'+eur(x.p-list[0].p):''))+'</span></span><span class="p">'+eur(x.p)+deltaHtml(r,x.p)+'</span></button></li>';
+  }).join('');
+  $('more').hidden=list.length<=shown;
+}
+
+/* ---------- fiche détail ---------- */
+function legLine(l){
+  var st=l.stops===0?'sans escale':(l.stops===undefined?'':l.stops+' escale'+(l.stops>1?'s':'')+(l.via&&l.via.length?' ('+l.via.join(', ')+')':''));
+  return '<div class="leg"><span class="rt">'+esc(l.from)+' → '+esc(l.to)+'</span><span>'+esc(l.airline)+'</span><span class="meta">'+esc([st,l.dur,(l.dep?l.dep+'–'+l.arr+(l.plus||''):'')].filter(Boolean).join(', '))+'</span></div>';
+}
+function drawSheet(){
+  var r=readings[sheetKey]; if(!r){ closeSheet(); return; }
+  var x=pick(r), offs=(r.offers||[]).filter(offerOk), p=x?x.p:r.min, h='';
+  h+='<div class="sheet-top"><div><h2 id="sheetTitle">'+esc(dl(r.dep)+' → '+dl(r.ret))+'</h2><p>'+esc(typeText(r)+', '+r.days+' jours')+'</p></div><button type="button" class="btn quiet" id="sheetClose">Fermer</button></div>';
+  h+='<p class="bigp">'+eur(p)+'<small>'+(x?'':'aucune offre gardée ne passe tes filtres ; prix le plus bas tous filtres confondus, ')+'par personne, relevé '+esc(ago(r.fetchedAt))+deltaHtml(r,p)+'</small></p>';
+  var hs=(r.hist||[]);
+  if(hs.length>1){
+    h+='<div><h3>Évolution du prix le plus bas</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'+spark(hs.map(function(q){return {t:q.t,p:q.min};}),'stock')+'<ul class="histlist">'+hs.slice(-6).map(function(q){return '<li>'+esc(ds(t2d(q.t)))+' <b>'+eur(q.min)+'</b></li>';}).join('')+'</ul></div></div>';
+  }
+  h+='<div><h3>'+(offs.length?'Les vols les moins chers':'Vols')+'</h3>';
+  if(offs.length) h+=offs.slice(0,sheetAll?offs.length:5).map(function(o){return '<div class="offer"><span class="op">'+eur(o.price)+'</span>'+o.legs.map(legLine).join('')+'</div>';}).join('')+(offs.length>5&&!sheetAll?'<button type="button" class="btn quiet" id="sheetMore">Afficher les '+(offs.length-5)+' autres offres</button>':'');
+  else h+='<p class="kv">Le détail des vols à ce prix n’a pas été gardé. Kayak l’affiche avec ses propres filtres.</p>';
+  h+='</div>';
+  var by=Object.keys(r.byAirport||{}).filter(function(c){return CITY[c];}).sort(function(a,b){return r.byAirport[a]-r.byAirport[b];}).map(function(c){return esc(apName(c))+' <b>'+eur(r.byAirport[c])+'</b>';}).join(', ');
+  var bs=r.byStops||{}, st=[bs.s0?'sans escale <b>'+eur(bs.s0)+'</b>':'',bs.s1?'1 escale <b>'+eur(bs.s1)+'</b>':'',bs.s2?'2 escales ou plus <b>'+eur(bs.s2)+'</b>':''].filter(Boolean).join(', ');
+  if(by||st) h+='<div><h3>Prix de départ selon Kayak</h3>'+(by?'<p class="kv">Par aéroport : '+by+'.</p>':'')+(st?'<p class="kv">Par nombre d’escales : '+st+'.</p>':'')+'</div>';
+  h+=linksFor(r,x&&x.o,false);
+  var wd=isWatched(cfg,r.dep,r.ret);
+  h+='<div class="links">'+(canFollow()?'<button type="button" class="btn" id="sheetWatch" aria-pressed="'+wd+'">'+(wd?'Ne plus suivre':'Suivre ces dates')+'</button>':'')+'<button type="button" class="btn quiet" id="sheetShare">Proposer au groupe</button></div>';
+  if(mcp) h+='<div><h3>Rafraîchir avec Firecrawl</h3><div class="links"><button type="button" class="btn quiet" id="reread"'+(running?' disabled':'')+'>Relire ce prix (1 crédit)</button><button type="button" class="btn quiet" id="refine"'+(running?' disabled':'')+'>Tester un jour avant et après (4 crédits au plus)</button></div><p class="note" id="sheetStatus" aria-live="polite">'+esc(lastSay)+'</p></div>';
+  $('sheetPanel').innerHTML=h;
+}
+var sheetAll=false;
+function openSheet(key){
+  if(!readings[key]) return;
+  sheetKey=key; sheetAll=false; lastFocus=document.activeElement; drawSheet(); $('sheet').hidden=false; document.body.style.overflow='hidden';
+  var c=$('sheetClose'); if(c) c.focus();
+}
+function closeSheet(){
+  $('sheet').hidden=true; sheetKey=null; document.body.style.overflow='';
+  if(lastFocus&&lastFocus.focus){ try{lastFocus.focus();}catch(e){} }
+}
+
+/* ---------- partage ---------- */
+function shareText(){
+  return withF({city:'tous',type:'tous',stops:'all',maxH:0,maxP:0,airline:''},function(){
+    var l=okList(); if(!l.length) return '';
+    var x=l[0], r=x.r, o=x.o, t=lastUpdate();
+    var s='Vols Japon 2027 : meilleur prix '+eur(x.p)+' par personne, '+dl(r.dep)+' → '+dl(r.ret)+' ('+r.days+' jours)';
+    if(o) s+=', '+apName(o.legs[0].from)+' → '+apName((o.legs[japanIdx(r)]||o.legs[0]).to)+' avec '+airlines(o);
+    s+='.\n';
+    var cb=cityBests(); if(cb.length>1) s+=cb.map(function(b){return 'Depuis '+CITY_NAME[b.c]+' : '+eur(b.x.p)+' ('+ds(b.x.r.dep)+' → '+ds(b.x.r.ret)+')';}).join('\n')+'\n';
+    var ix=pairIndex(), ws=(cfg.watch||[]).map(function(w){return ix.map[w.dep+'|'+w.ret];}).filter(Boolean).sort(function(a,b){return a.p-b.p;}).slice(0,4);
+    if(ws.length) s+='Dates suivies : '+ws.map(function(q){return ds(q.r.dep)+' → '+ds(q.r.ret)+' '+eur(q.p);}).join(' ; ')+'\n';
+    s+='Prix relevés sur Kayak le '+fin(ds(t2d(t)))+' Grille des dates : '+ART_URL;
+    return s;
+  });
+}
+function copyText(txt,okMsg,from){
+  var fallback=function(){
+    lastFocus=from||document.activeElement; sheetKey=null;
+    $('sheetPanel').innerHTML='<div class="sheet-top"><div><h2 id="sheetTitle">Texte à partager</h2><p>Sélectionne le texte puis copie-le.</p></div><button type="button" class="btn quiet" id="sheetClose">Fermer</button></div><textarea id="shareTxt" rows="7" readonly></textarea>';
+    $('shareTxt').value=txt; $('sheet').hidden=false; $('shareTxt').focus(); $('shareTxt').select();
+  };
+  try{ navigator.clipboard.writeText(txt).then(function(){toast(okMsg);},fallback); }catch(e){ fallback(); }
+}
+function share(){
+  var s=shareText(); if(!s){ toast('Aucun prix à partager pour l’instant.'); return; }
+  copyText(s,'Résumé copié. Colle-le dans ta conversation de groupe.',$('share'));
+}
+function proposeText(dep,ret){
+  return withF({city:'tous',type:'tous',stops:'all',maxH:0,maxP:0,airline:''},function(){
+    var x=pairIndex().map[dep+'|'+ret], s='Proposition de dates pour le Japon : '+dl(dep)+' → '+dl(ret)+' '+ret.slice(0,4)+' ('+diffDays(dep,ret)+' jours).\n';
+    if(x){
+      s+='Prix relevé : '+eur(x.p)+' par personne';
+      if(x.o) s+=', '+apName(x.o.legs[0].from)+' → '+apName((x.o.legs[japanIdx(x.r)]||x.o.legs[0]).to)+' avec '+airlines(x.o);
+      s+=' (Kayak, '+ds(t2d(x.r.fetchedAt))+').\n';
+    } else s+='Prix pas encore relevé pour ces dates.\n';
+    return s+'Voir ces dates : '+ART_URL+'#d-'+ymd(dep)+'-'+ymd(ret);
+  });
+}
+function propose(dep,ret,from){ copyText(proposeText(dep,ret),'Proposition copiée. Colle-la dans ta conversation de groupe.',from); }
+
+/* ---------- relevé manuel (connecteur Firecrawl du visiteur) ---------- */
+function say(t){ lastSay=t||''; $('status').textContent=lastSay; ['sheetStatus','selStatus'].forEach(function(id){ var s=$(id); if(s) s.textContent=lastSay; }); }
+function warn(t){ var m=$('msg'); m.textContent=t||''; m.hidden=!t; if(t){ lastSay=t; ['sheetStatus','selStatus'].forEach(function(id){ var s=$(id); if(s) s.textContent=t; }); } }
+function errText(e){
+  var c=e&&e.code, s='Firecrawl';
+  if(c==='needs_reauth') return 'La connexion à '+s+' a expiré. Reconnecte-le dans Claude, Réglages puis Connecteurs, et relance.';
+  if(c==='server_not_connected'||c==='selection_required'||c==='server_not_found') return s+' n’est pas connecté à ton compte Claude. Ajoute-le dans Réglages puis Connecteurs, et relance.';
+  if(c==='not_in_manifest'||c==='approval_required'||c==='consent_required'||c==='not_granted'||c==='blocked_by_policy') return 'Cette page n’a pas l’autorisation d’utiliser '+s+'. Relance et accepte la demande d’accès.';
+  if(c==='capability_disabled'||c==='capability_removed') return 'La lecture des prix n’est pas disponible dans cette vue. Ouvre la page depuis claude.ai ou l’app Claude.';
+  if(c==='tool_error') return s+' a refusé la lecture (crédits épuisés ou page bloquée) : '+String(e.message||'').slice(0,160);
+  if(c==='cancelled') return 'Lecture annulée.';
+  return 'Lecture impossible pour le moment ('+(c||'erreur')+'). Réessaie dans quelques minutes.';
+}
+var FATAL=['needs_reauth','server_not_connected','selection_required','server_not_found','not_in_manifest','approval_required','consent_required','not_granted','blocked_by_policy','capability_disabled','capability_removed','tool_error','user_changed'];
+function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function scrape(url){
+  return mcp.callTool('Firecrawl','firecrawl_scrape',{url:url,formats:['markdown'],waitFor:10000,maxAge:0,onlyMainContent:true,
+    objective:'Lire les prix de vols les moins chers pour comparer un voyage personnel Europe-Japon'},{cache:false});
+}
+async function readOne(job){
+  var res;
+  try{ res=await scrape(job.url); }
+  catch(e){
+    if(e&&e.retryable){ await wait(Math.min(e.retryAfterMs||0,20000)+2000+Math.random()*2000); res=await scrape(job.url); }
+    else throw e;
+  }
+  var d=findDoc(res);
+  if(!d) throw {code:'format',message:'réponse sans texte'};
+  var doc=buildDoc(job,parseKayak(d.markdown),readings[job.key],Date.now());
+  ingest(doc);
+  if(db){ try{ await db.doc('results/'+job.key).set(doc); }catch(e){ warn('Prix lu mais non enregistré pour les autres ('+(e&&e.code||'erreur')+'). Il reste visible ici jusqu’à la fermeture de la page.'); } }
+  return doc;
+}
+function plan(){
+  var jobs=planSearches(cfg,today), todo=[], fresh=0, closed=0;
+  jobs.forEach(function(j){
+    if(!j.onSale){ closed++; return; }
+    var r=readings[j.key];
+    if(r&&Date.now()-r.fetchedAt<FRESH_MS) fresh++; else todo.push(j);
+  });
+  todo.sort(function(a,b){var ra=readings[a.key],rb=readings[b.key]; return (b.watch?1:0)-(a.watch?1:0)||(ra?ra.fetchedAt:0)-(rb?rb.fetchedAt:0)||d2t(a.dep)-d2t(b.dep);});
+  return {jobs:jobs,todo:todo,fresh:fresh,closed:closed};
+}
+async function runJobs(todo){
+  if(running||!todo.length) return;
+  warn('');
+  if(!mcp){ warn('La lecture passe par un connecteur Firecrawl, absent de cette vue.'); return; }
+  running=true; stopAsked=false; $('stop').hidden=false; $('bar').hidden=false; draw();
+  var done=0, found=0, failed=0, bar=$('bar').firstElementChild; bar.style.width='0';
+  for(var i=0;i<todo.length&&!stopAsked;i++){
+    var j=todo[i];
+    say('Lecture '+(i+1)+' sur '+todo.length+' : '+ds(j.dep)+' → '+ds(j.ret)+' ('+j.days+' jours)…');
+    try{ var d=await readOne(j); done++; if(d.status==='ok') found++; }
+    catch(e){
+      failed++;
+      if((e&&FATAL.indexOf(e.code)>=0)||failed>=3){ warn(errText(e)); break; }
+    }
+    bar.style.width=Math.round((i+1)/todo.length*100)+'%';
+    draw();
+    if(i<todo.length-1&&!stopAsked) await wait(1200);
+  }
+  running=false; $('stop').hidden=true; $('bar').hidden=true;
+  draw();
+  say(done+' date'+(done>1?'s':'')+' lue'+(done>1?'s':'')+', '+found+' avec des prix'+(failed?', '+failed+' en échec':'')+'.');
+}
+function jobFrom(r,dep,ret){
+  return makeJob(r.type,dep,ret,{origins:r.origins||cfg.origins,dests:r.dests||cfg.dests,stopDays:r.stopDays||cfg.stopDays,stopPos:r.stopPos||cfg.stopPos},today);
+}
+function refineJobs(r){
+  return [jobFrom(r,addDays(r.dep,-1),r.ret),jobFrom(r,addDays(r.dep,1),r.ret),jobFrom(r,r.dep,addDays(r.ret,-1)),jobFrom(r,r.dep,addDays(r.ret,1))].filter(function(j){
+    var have=readings[j.key];
+    return j.days>=MIN_DAYS&&j.onSale&&d2t(j.dep)>=d2t(cfg.winStart)&&d2t(j.ret)<=d2t(cfg.winEnd)&&!(have&&Date.now()-have.fetchedAt<FRESH_MS);
+  });
+}
+
+/* ---------- réglages ---------- */
+function toggle(arr,v,max){var i=arr.indexOf(v); if(i>=0){ if(arr.length>1) arr.splice(i,1); } else if(!max||arr.length<max) arr.push(v);}
+function drawOwner(){
+  var show=isOwner||!!mcp; $('ownerSec').hidden=!show; if(!show) return;
+  var p=plan(), n=Math.min(p.todo.length,cfg.maxRun), btn=$('run');
+  $('counts').innerHTML='<span><b>'+p.todo.length+'</b> à lire</span><span><b>'+p.fresh+'</b> à jour</span><span><b>'+p.closed+'</b> pas encore en vente</span>';
+  btn.hidden=!mcp;
+  $('ownerNote').textContent=mcp?'Les prix sont relevés automatiquement chaque vendredi matin. Ce bouton les rafraîchit entre deux relevés avec ton connecteur Firecrawl : 1 crédit par date lue.':'Les prix sont relevés automatiquement chaque vendredi matin. La lecture à la demande n’est pas disponible dans cette vue : elle demande le connecteur Firecrawl.';
+  if(running){ btn.disabled=true; btn.textContent='Relevé en cours…'; }
+  else if(!n){ btn.disabled=true; btn.textContent='Tous les prix en vente sont à jour'; }
+  else { btn.disabled=false; btn.textContent='Relever '+n+' prix maintenant ('+n+' crédit'+(n>1?'s':'')+')'; }
+  chips($('chOrigins'),ORIGINS,function(v){return cfg.origins.indexOf(v)>=0;},function(v){toggle(cfg.origins,v);cfgChanged();});
+  chips($('chDests'),DESTS,function(v){return cfg.dests.indexOf(v)>=0;},function(v){toggle(cfg.dests,v,4);cfgChanged();});
+  chips($('chTypes'),TYPES,function(v){return cfg.types.indexOf(v)>=0;},function(v){toggle(cfg.types,v);cfgChanged();});
+  var a=document.activeElement, set=function(id,v){ if(a!==$(id)) $(id).value=v; };
+  set('stopDays',cfg.stopDays); set('stopPos',cfg.stopPos); set('winStart',cfg.winStart); set('winEnd',cfg.winEnd); set('step',String(cfg.step)); set('maxRun',cfg.maxRun);
+  set('minDays',cfg.minDays); set('maxDays',cfg.maxDays); set('maxAuto',cfg.maxAuto);
+  var weeks=Math.ceil(p.jobs.length/Math.max(1,cfg.maxAuto));
+  $('planNote').textContent=p.jobs.length+' date'+(p.jobs.length>1?'s':'')+' dans la grille avec ces réglages'+(p.jobs.length>=600?' (maximum atteint : agrandis le pas)':'')+'. À '+cfg.maxAuto+' par relevé automatique, chaque prix est relu environ toutes les '+(weeks>1?weeks+' semaines':'semaines')+'.';
+  $('settingsHint').textContent=cfg.origins.join(' ')+' vers '+cfg.dests.join(' ')+', '+cfg.minDays+' à '+cfg.maxDays+' j';
+}
+function cfgChanged(){
+  cfg=normCfg(cfg); cfgFrom='local'; cfgPending=true; draw();
+  clearTimeout(cfgTimer);
+  cfgTimer=setTimeout(function(){
+    if(!db){ cfgPending=false; $('cfgNote').textContent='réglages valables pour cette visite'; return; }
+    var doc={}, k; for(k in cfg) doc[k]=cfg[k]; doc.updatedAt=Date.now();
+    cfgChain=cfgChain.then(function(){return db.doc('config/main').set(doc);}).then(function(){ cfgPending=false; $('cfgNote').textContent='réglages enregistrés'; },function(){ cfgPending=false; $('cfgNote').textContent='réglages non enregistrés, valables pour cette visite'; });
+  },900);
+}
+function bindSettings(){
+  var on=function(id,fn){ $(id).addEventListener('change',function(){ fn($(id).value); cfgChanged(); }); };
+  on('stopDays',function(v){cfg.stopDays=v;}); on('stopPos',function(v){cfg.stopPos=v;});
+  on('winStart',function(v){cfg.winStart=v;}); on('winEnd',function(v){cfg.winEnd=v;});
+  on('step',function(v){cfg.step=v;}); on('maxRun',function(v){cfg.maxRun=v;});
+  on('minDays',function(v){cfg.minDays=v;}); on('maxDays',function(v){cfg.maxDays=v;}); on('maxAuto',function(v){cfg.maxAuto=v;});
+}
+
+/* ---------- onglets et adresse (#prix, #dates, #classement, #releve, #d-AAAAMMJJ-AAAAMMJJ pour des dates précises) ---------- */
+function ymd(s){return String(s).replace(/-/g,'');}
+function unymd(s){return s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8);}
+function canFollow(){return isOwner;}
+function heat(p,lo,hi){return hi===lo?5:1+Math.min(4,Math.floor((hi-p)/(hi-lo)*5));}
+function selOk(dep,ret){
+  if(!RE_D.test(dep)||d2t(dep)<d2t(cfg.winStart)||d2t(dep)>d2t(addDays(cfg.winEnd,-MIN_DAYS))) return false;
+  return !ret||(RE_D.test(ret)&&diffDays(dep,ret)>=MIN_DAYS&&d2t(ret)<=d2t(cfg.winEnd));
+}
+function loadSel(){
+  var s={dep:null,ret:null,mode:'dep'}, j={};
+  try{j=JSON.parse(localStorage.getItem(LS_S)||'{}')||{};}catch(e){}
+  if(RE_D.test(j.dep)){ s.dep=j.dep; s.mode='ret'; if(RE_D.test(j.ret)) s.ret=j.ret; }
+  return s;
+}
+function fixSel(){
+  if(S.dep&&!selOk(S.dep,null)){ S.dep=null; S.ret=null; }
+  if(S.ret&&!selOk(S.dep,S.ret)) S.ret=null;
+  if(!S.dep) S.mode='dep';
+}
+function selHash(){return S.dep&&S.ret?'d-'+ymd(S.dep)+'-'+ymd(S.ret):'dates';}
+function setHash(h){ try{ if(location.hash.slice(1)!==h){ hashLock=h; location.hash=h; } }catch(e){} }
+function saveSel(){
+  try{localStorage.setItem(LS_S,JSON.stringify({dep:S.dep,ret:S.ret}));}catch(e){}
+  if(view==='dates') setHash(selHash());
+}
+function readHash(){
+  var h=''; try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
+  var m=/^d-(\d{8})-(\d{8})$/.exec(h);
+  if(m){
+    var dep=unymd(m[1]), ret=unymd(m[2]);
+    if(selOk(dep,ret)){ S.dep=dep; S.ret=ret; S.mode='ret'; calMonth=dep.slice(0,7); }
+    view='dates'; return true;
+  }
+  if(VIEWS.some(function(v){return v[0]===h;})){ view=h; return true; }
+  return false;
+}
+function drawTabs(){
+  var showOwner=isOwner||!!mcp;
+  if(view==='releve'&&!showOwner) view='prix';
+  $('tabs').innerHTML='<div class="tabs-in">'+VIEWS.filter(function(v){return v[0]!=='releve'||showOwner;}).map(function(v){
+    return '<button type="button" class="tab" data-go="'+v[0]+'"'+(v[0]===view?' aria-current="page"':'')+'><span class="k" aria-hidden="true">'+v[2]+'</span><span>'+esc(v[1])+'</span></button>';
+  }).join('')+'</div>';
+  VIEWS.forEach(function(v){ $('v-'+v[0]).hidden=v[0]!==view; });
+  document.body.setAttribute('data-view',view);
+}
+function go(v){
+  if(!VIEWS.some(function(x){return x[0]===v;})) return;
+  var changed=view!==v; view=v; drawTabs();
+  setHash(view==='dates'?selHash():view);
+  if(changed) window.scrollTo(0,0);
+}
+function nextAuto(){
+  var add=(AUTO_DOW-new Date(d2t(today)).getUTCDay()+7)%7, last=runs.length?runs[runs.length-1].d:'';
+  if(add===0&&last===today) add=7;
+  return addDays(today,add);
+}
+
+/* ---------- prix connus par couple de dates, avec les filtres en cours ---------- */
+function pairIndex(){
+  var map={}, depBest={}, lo=Infinity, hi=-Infinity, k, x, id;
+  for(k in readings){ x=pick(readings[k]); if(!x) continue; id=x.r.dep+'|'+x.r.ret; if(!map[id]||x.p<map[id].p) map[id]=x; }
+  for(id in map){ x=map[id]; if(x.p<lo) lo=x.p; if(x.p>hi) hi=x.p; if(!depBest[x.r.dep]||x.p<depBest[x.r.dep].p) depBest[x.r.dep]=x; }
+  return {map:map,depBest:depBest,lo:lo,hi:hi};
+}
+function anyReading(dep,ret){
+  var best=null, k, r;
+  for(k in readings){ r=readings[k]; if(r.dep===dep&&r.ret===ret&&current(r)&&(!best||(r.fetchedAt||0)>(best.fetchedAt||0))) best=r; }
+  return best;
+}
+function nearest(dep,ret,ix){
+  var a=[], id, x, d;
+  for(id in ix.map){ x=ix.map[id]; d=Math.abs(diffDays(dep,x.r.dep))+Math.abs(diffDays(ret,x.r.ret)); if(d>0) a.push({d:d,x:x}); }
+  a.sort(function(p,q){return p.d-q.d||p.x.p-q.x.p;});
+  return a.slice(0,2);
+}
+function selType(){return F.type!=='tous'?F.type:(cfg.types.indexOf('rt')>=0?'rt':cfg.types[0]);}
+function selJob(){return S.dep&&S.ret?makeJob(selType(),S.dep,S.ret,cfg,today):null;}
+
+/* ---------- calendrier : un départ, puis un retour ---------- */
+function monthList(){
+  var a=[], y=+cfg.winStart.slice(0,4), m=+cfg.winStart.slice(5,7), ey=+cfg.winEnd.slice(0,4), em=+cfg.winEnd.slice(5,7);
+  while((y<ey||(y===ey&&m<=em))&&a.length<12){ a.push(y+'-'+(m<10?'0':'')+m); if(++m>12){ m=1; y++; } }
+  return a;
+}
+function drawCal(ix){
+  var el=$('cal'); fixSel();
+  var months=monthList(), retMode=S.mode==='ret'&&!!S.dep, h='', i;
+  if(!calMonth||months.indexOf(calMonth)<0) calMonth=(retMode&&!S.ret?addDays(S.dep,MIN_DAYS):(S.dep||cfg.winStart)).slice(0,7);
+  if(months.indexOf(calMonth)<0) calMonth=months[0]||cfg.winStart.slice(0,7);
+  h+='<div class="slots"><button type="button" class="slot" data-slot="dep" aria-pressed="'+(!retMode)+'"><small>Départ</small><b>'+(S.dep?esc(dl(S.dep)):'à choisir')+'</b></button><span class="slot-arr" aria-hidden="true">→</span>'+
+    '<button type="button" class="slot" data-slot="ret" aria-pressed="'+retMode+'"'+(S.dep?'':' disabled')+'><small>Retour</small><b>'+(S.ret?esc(dl(S.ret)):'à choisir')+'</b></button></div>';
+  h+='<div class="months">'+months.map(function(m){return '<button type="button" class="chip" data-month="'+m+'" aria-pressed="'+(m===calMonth)+'">'+esc(MONTHS[+m.slice(5,7)-1])+'</button>';}).join('')+
+    '<span class="sp"></span>'+(S.dep?'<button type="button" class="btn quiet" id="selClear">Effacer</button>':'')+'</div>';
+  h+='<p class="caltitle" id="calTitle">'+esc(fM.format(new Date(d2t(calMonth+'-01'))))+'</p>';
+  h+='<div class="dow" aria-hidden="true"><span>lu</span><span>ma</span><span>me</span><span>je</span><span>ve</span><span>sa</span><span>di</span></div>';
+  var y=+calMonth.slice(0,4), mo=+calMonth.slice(5,7), nDays=new Date(Date.UTC(y,mo,0)).getUTCDate(), lead=(new Date(d2t(calMonth+'-01')).getUTCDay()+6)%7;
+  var w0=d2t(cfg.winStart), w1=d2t(cfg.winEnd), lastDep=d2t(addDays(cfg.winEnd,-MIN_DAYS)), tDep=S.dep?d2t(S.dep):0, tRet=S.ret?d2t(S.ret):0, anyClosed=false;
+  h+='<div class="days" role="group" aria-labelledby="calTitle">';
+  for(i=0;i<lead;i++) h+='<span></span>';
+  for(i=1;i<=nDays;i++){
+    var d=calMonth+'-'+(i<10?'0':'')+i, t=d2t(d), x=null, dis=false, closed=false, mark=false, asRet=retMode&&t>=tDep, cls='day', lab=fL.format(new Date(t));
+    if(t<w0||t>w1) dis=true;
+    else if(asRet){
+      if(diffDays(S.dep,d)<MIN_DAYS) dis=true;
+      else { x=ix.map[S.dep+'|'+d]||null; closed=!x&&diffDays(today,d)>SALE_HORIZON; mark=isWatched(cfg,S.dep,d); }
+    }
+    else if(t>lastDep) dis=true;
+    else if(!retMode){ x=ix.depBest[d]||null; closed=!x&&diffDays(today,addDays(d,MIN_DAYS))>SALE_HORIZON; mark=(cfg.watch||[]).some(function(w){return w.dep===d;}); }
+    var isSel=d===S.dep||d===S.ret;
+    if(x) cls+=' c'+heat(x.p,ix.lo,ix.hi);
+    if(closed&&!dis){ cls+=' closed'; anyClosed=true; }
+    if(tDep&&tRet&&t>tDep&&t<tRet) cls+=' inr';
+    if(isSel) cls+=' sel';
+    if(mark&&!dis) cls+=' w';
+    lab+=(d===S.dep?', départ choisi':(d===S.ret?', retour choisi':''))+(x?', '+(asRet?'':'dès ')+x.p+' euros':'')+(closed&&!dis?', pas encore en vente':'')+(mark&&!dis?', date suivie':'');
+    h+='<button type="button" class="'+cls+'" data-day="'+d+'"'+(dis?' disabled':'')+' aria-pressed="'+isSel+'" aria-label="'+esc(lab)+'"><b>'+i+'</b><small>'+(x?x.p:'')+'</small></button>';
+  }
+  h+='</div>';
+  var hint=retMode?('Touche ton jour de retour : '+MIN_DAYS+' jours au moins après le départ, soit à partir du '+fin(ds(addDays(S.dep,MIN_DAYS)))+' Le prix affiché est celui du voyage complet. Un jour avant le départ choisi change le départ.'):'Touche ton jour de départ. Le prix affiché est le plus bas relevé pour un départ ce jour-là.';
+  if(anyClosed) hint+=' Hachuré : billets pas encore en vente.';
+  if(isFinite(ix.lo)) h+='<div class="legend"><span>moins cher '+eur(ix.lo)+'</span><span class="ramp" aria-hidden="true"><i style="background:var(--h5)"></i><i style="background:var(--h4)"></i><i style="background:var(--h3)"></i><i style="background:var(--h2)"></i><i style="background:var(--h1)"></i></span><span>'+eur(ix.hi)+' plus cher</span>'+((cfg.watch||[]).length?'<span><span class="dot" aria-hidden="true"></span> date suivie</span>':'')+'</div>';
+  el.innerHTML=h+'<p class="calhint">'+esc(hint)+'</p>';
+  if(calFocus){ var fb=el.querySelector('[data-day="'+calFocus+'"]'); calFocus=null; if(fb&&!fb.disabled){ try{fb.focus({preventScroll:true});}catch(e){} } }
+}
+function tapDay(d){
+  var retMode=S.mode==='ret'&&!!S.dep;
+  if(retMode&&d2t(d)>=d2t(S.dep)){
+    if(diffDays(S.dep,d)<MIN_DAYS) return;
+    S.ret=d;
+  } else {
+    if(!selOk(d,null)) return;
+    S.dep=d; S.mode='ret';
+    if(S.ret&&diffDays(d,S.ret)<MIN_DAYS) S.ret=null;
+    var first=addDays(d,MIN_DAYS).slice(0,7);
+    if(!S.ret&&first>calMonth) calMonth=first;
+  }
+  lastSay=''; calFocus=d; saveSel(); draw();
+  if(S.ret){ var se=$('sel'); if(se&&se.scrollIntoView){ try{se.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}catch(e){} } }
+}
+function pickDates(dep,ret){
+  if(selOk(dep,ret)){ S.dep=dep; S.ret=ret; S.mode='ret'; calMonth=dep.slice(0,7); lastSay=''; }
+  go('dates'); saveSel(); draw();
+}
+function setWatch(dep,ret,on){
+  var W=(cfg.watch||[]).filter(function(w){return !(w.dep===dep&&w.ret===ret);});
+  if(on){
+    if(W.length>=MAX_WATCH){ toast('Tu suis déjà '+MAX_WATCH+' dates. Retires-en une pour en ajouter.'); return; }
+    W.push({dep:dep,ret:ret});
+  }
+  cfg.watch=W; cfgChanged();
+  toast(on?'Dates suivies : leur prix sera relu à chaque relevé automatique.':'Ces dates ne sont plus suivies.');
+}
+
+/* ---------- résultat pour les dates choisies ---------- */
+function drawSel(ix){
+  var el=$('sel');
+  if(!S.dep||!S.ret){ el.hidden=true; el.innerHTML=''; return; }
+  var job=selJob(), x=ix.map[S.dep+'|'+S.ret]||null, raw=anyReading(S.dep,S.ret), days=diffDays(S.dep,S.ret), watched=isWatched(cfg,S.dep,S.ret), own=canFollow(), h='', msg='';
+  h+='<div class="sel-head"><div><p class="sel-dates">'+esc(dl(S.dep)+' → '+dl(S.ret))+(watched?'<span class="tag">suivie</span>':'')+'</p><p class="sel-sub">'+days+' jours'+(job.type==='rt'?', aller-retour':', '+esc((TYPE_LABEL[job.type]||'').toLowerCase()))+'</p></div>';
+  if(x) h+='<p class="sel-price">'+eur(x.p)+'<small>par personne'+(F.pax>1?', environ '+eur(x.p*F.pax)+' à '+F.pax:'')+'<br>relevé '+esc(ago(x.r.fetchedAt))+'</small></p>';
+  h+='</div>';
+  if(!x){
+    if(raw&&raw.status==='ok'&&raw.min>0) msg='Aucune offre gardée ne passe tes filtres pour ces dates. Sans filtre, le prix le plus bas est de '+eur(raw.min)+'.';
+    else if(raw) msg='Aucun vol trouvé pour ces dates à la dernière lecture, '+ago(raw.fetchedAt)+'.';
+    else if(!job.onSale) msg='Le vol retour n’est pas encore en vente. Ouverture prévue vers le '+ds(job.opens)+'.';
+    else msg='Prix pas encore relevé pour ces dates.';
+    h+='<p class="kv">'+esc(msg)+'</p>';
+    var near=nearest(S.dep,S.ret,ix);
+    if(near.length) h+='<p class="kv">Dates relevées les plus proches : '+near.map(function(n){return '<button type="button" class="open" data-open="'+esc(n.x.r.key)+'">'+esc(dl(n.x.r.dep)+' → '+dl(n.x.r.ret))+'</button> à <b>'+eur(n.x.p)+'</b>';}).join(', ')+'.</p>';
+  }
+  var a='';
+  if(x) a+='<button type="button" class="btn solid" data-open="'+esc(x.r.key)+'">Voir les vols</button>';
+  if(mcp&&job.onSale) a+='<button type="button" class="btn'+(x?'':' solid')+'" id="selRead"'+(running?' disabled':'')+'>'+(x||raw?'Relire ce prix':'Relever ce prix')+' (1 crédit)</button>';
+  if(own) a+='<button type="button" class="btn" id="selWatch" aria-pressed="'+watched+'">'+(watched?'Ne plus suivre':'Suivre ces dates')+'</button>';
+  a+='<button type="button" class="btn quiet" id="selShare">Proposer au groupe</button>';
+  h+='<div class="links">'+a+'</div>';
+  var from=x&&x.o?x.o.legs[0].from:(F.city!=='tous'?F.city:cfg.origins[0]), to=x&&x.o?(x.o.legs[japanIdx(x.r)]||x.o.legs[0]).to:cfg.dests[0];
+  var l='<a class="btn quiet" href="'+esc(x?x.r.url:job.url)+'" target="_blank" rel="noopener">Kayak</a>';
+  if(job.type==='rt'&&from&&to){
+    l+='<a class="btn quiet" href="https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+from+' to '+to+' on '+S.dep+' through '+S.ret)+'&curr=EUR&hl=fr" target="_blank" rel="noopener">Google Flights</a>';
+    l+='<a class="btn quiet" href="https://www.skyscanner.fr/transport/vols/'+esc((SKY[from]||from).toLowerCase())+'/'+esc((SKY[to]||to).toLowerCase())+'/'+ymd(S.dep).slice(2)+'/'+ymd(S.ret).slice(2)+'/" target="_blank" rel="noopener">Skyscanner</a>';
+  }
+  h+='<div><p class="note" style="margin-bottom:6px">Vérifier ces dates sur un comparateur</p><div class="links">'+l+'</div></div>';
+  if(own) h+='<p class="note">'+(watched?'Ces dates sont relues à chaque relevé automatique du vendredi.':'« Suivre ces dates » les ajoute au relevé automatique du vendredi.')+'</p>';
+  h+='<p class="note" id="selStatus" aria-live="polite">'+esc(lastSay)+'</p>';
+  el.innerHTML=h; el.hidden=false;
+}
+
+/* ---------- dates suivies ---------- */
+function drawWatch(ix){
+  var sec=$('watchSec'), W=cfg.watch||[], own=canFollow();
+  if(!W.length&&!own){ sec.hidden=true; return; }
+  sec.hidden=false;
+  $('watchNote').textContent=W.length?'relues à chaque relevé':'';
+  if(!W.length){
+    $('watch').innerHTML='<li class="emptyrow">Aucune date suivie pour l’instant. Choisis un départ et un retour dans l’onglet Dates, puis touche « Suivre ces dates » : leur prix sera relu chaque vendredi. <button type="button" class="open" data-go="dates">Ouvrir le calendrier</button></li>';
+    return;
+  }
+  var rows=W.map(function(w){ var x=ix.map[w.dep+'|'+w.ret]||null; return {w:w,x:x,p:x?x.p:Infinity}; }).sort(function(a,b){return a.p-b.p||d2t(a.w.dep)-d2t(b.w.dep)||d2t(a.w.ret)-d2t(b.w.ret);});
+  $('watch').innerHTML=rows.map(function(q){
+    var w=q.w, x=q.x, days=diffDays(w.dep,w.ret), sub, right, attr;
+    if(x){ sub=days+' jours, '+(x.o?routeText(x.r,x.o)+', '+airlines(x.o):'sans escale'); right=eur(x.p)+deltaHtml(x.r,x.p); attr='data-open="'+esc(x.r.key)+'"'; }
+    else {
+      var raw=anyReading(w.dep,w.ret), onSale=diffDays(today,w.ret)<=SALE_HORIZON;
+      sub=days+' jours, '+(raw&&raw.status==='ok'&&raw.min>0?'aucune offre ne passe tes filtres':(raw?'aucun vol trouvé à la dernière lecture':(onSale?'prix lu au prochain relevé':'en vente vers le '+ds(addDays(w.ret,-SALE_HORIZON)))));
+      right='<span class="s">'+(raw?'filtré':(onSale?'à lire':'à venir'))+'</span>'; attr='data-sel="'+w.dep+'|'+w.ret+'"';
+    }
+    return '<li class="wli"><button type="button" class="rrow" '+attr+'><span><span class="w">'+esc(dl(w.dep)+' → '+dl(w.ret))+'</span><span class="s">'+esc(sub)+'</span></span><span class="p">'+right+'</span></button>'+
+      (own?'<button type="button" class="unw" data-unwatch="'+w.dep+'|'+w.ret+'" aria-label="'+esc('Ne plus suivre '+dl(w.dep)+' → '+dl(w.ret))+'">×</button>':'')+'</li>';
+  }).join('');
+}
+
+/* ---------- rendu ---------- */
+function draw(){
+  var list=okList(), n=0, k; for(k in readings){ if(visible(readings[k])) n++; }
+  var ix=pairIndex();
+  drawHeader(n); drawScope(); drawTabs(); drawBest(list); drawWatch(ix); drawFeed(); drawCal(ix); drawSel(ix); drawGrid(); drawRank(list); drawOwner();
+  if(sheetKey&&!$('sheet').hidden) drawSheet();
+}
+function claudeUse(name){
+  try{ if(window.claude&&typeof window.claude.use==='function') return window.claude.use(name).catch(function(){return null;}); }catch(e){}
+  return Promise.resolve(null);
+}
+function start(){
+  ingestFile(SEED);
+  readHash();
+  bindSettings(); draw();
+  setTimeout(function(){ $('best').classList.remove('fresh'); },900);
+
+  document.addEventListener('click',function(e){
+    var t=e.target, b, q;
+    if((b=t.closest('[data-open]'))){ openSheet(b.getAttribute('data-open')); return; }
+    if((b=t.closest('[data-go]'))){ go(b.getAttribute('data-go')); return; }
+    if((b=t.closest('[data-day]'))){ if(!b.disabled) tapDay(b.getAttribute('data-day')); return; }
+    if((b=t.closest('[data-slot]'))){ if(!b.disabled){ S.mode=b.getAttribute('data-slot')==='ret'&&S.dep?'ret':'dep'; calMonth=null; draw(); } return; }
+    if((b=t.closest('[data-month]'))){ calMonth=b.getAttribute('data-month'); draw(); return; }
+    if(t.closest('#selClear')){ S={dep:null,ret:null,mode:'dep'}; calMonth=null; lastSay=''; saveSel(); draw(); return; }
+    if(t.closest('#selRead')){ q=selJob(); if(q) runJobs([q]); return; }
+    if(t.closest('#selWatch')){ if(S.dep&&S.ret) setWatch(S.dep,S.ret,!isWatched(cfg,S.dep,S.ret)); return; }
+    if((b=t.closest('#selShare'))){ if(S.dep&&S.ret) propose(S.dep,S.ret,b); return; }
+    if((b=t.closest('[data-unwatch]'))){ q=b.getAttribute('data-unwatch').split('|'); setWatch(q[0],q[1],false); return; }
+    if((b=t.closest('[data-sel]'))){ q=b.getAttribute('data-sel').split('|'); pickDates(q[0],q[1]); return; }
+    if(t.closest('#sheetWatch')&&sheetKey&&readings[sheetKey]){ q=readings[sheetKey]; setWatch(q.dep,q.ret,!isWatched(cfg,q.dep,q.ret)); return; }
+    if((b=t.closest('#sheetShare'))&&sheetKey&&readings[sheetKey]){ q=readings[sheetKey]; propose(q.dep,q.ret,b); return; }
+    if((b=t.closest('[data-city]'))){ F.city=b.getAttribute('data-city'); refilter(); if(b.classList.contains('cityrow')) window.scrollTo(0,0); return; }
+    if((b=t.closest('[data-pax]'))){ F.pax=Math.min(9,Math.max(1,F.pax+(+b.getAttribute('data-pax')||0))); saveF(); drawBest(okList()); return; }
+    if(t.closest('#moreF')){ $('filters').hidden=!$('filters').hidden; drawScope(); return; }
+    if(t.closest('#feedMore')){ feedAll=true; drawFeed(); return; }
+    if(t.closest('#sheetClose')||t===$('sheet')){ closeSheet(); return; }
+    if(t.closest('#sheetMore')){ sheetAll=true; drawSheet(); return; }
+    if(t.closest('#reread')&&sheetKey){ var r=readings[sheetKey]; runJobs([jobFrom(r,r.dep,r.ret)]); return; }
+    if(t.closest('#refine')&&sheetKey){ var js=refineJobs(readings[sheetKey]); if(js.length) runJobs(js); else say('Les jours voisins sont déjà à jour, hors période ou pas encore en vente.'); return; }
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('sheet').hidden) closeSheet(); });
+  window.addEventListener('hashchange',function(){
+    var h=location.hash.slice(1); if(h===hashLock){ hashLock=null; return; }
+    var before=view; if(readHash()){ draw(); if(view!==before) window.scrollTo(0,0); }
+  });
+  $('share').addEventListener('click',share);
+  $('more').addEventListener('click',function(){ shown+=8; drawRank(okList()); });
+  $('run').addEventListener('click',function(){ runJobs(plan().todo.slice(0,cfg.maxRun)); });
+  $('stop').addEventListener('click',function(){ stopAsked=true; say('Arrêt après la lecture en cours…'); });
+  $('fMaxH').addEventListener('change',function(){ F.maxH=+$('fMaxH').value||0; refilter(); });
+  $('fMaxP').addEventListener('change',function(){ F.maxP=Math.max(0,parseInt($('fMaxP').value,10)||0); refilter(); });
+  $('fAirline').addEventListener('change',function(){ F.airline=$('fAirline').value; refilter(); });
+  $('fReset').addEventListener('click',function(){ F={city:F.city,type:'tous',stops:'all',maxH:0,maxP:0,airline:'',pax:F.pax}; refilter(); });
+
+  // prix du relevé automatique : le fichier data/prices.js, publié avec la page, appelle VJ_DATA
+  window.VJ_DATA=function(j){ try{ ingestFile(j); draw(); }catch(e){} };
+  try{ var sc=document.createElement('script'); sc.src='data/prices.js'+(ON_SITE?'?t='+Date.now():''); sc.async=true; document.head.appendChild(sc); }catch(e){}
+
+  claudeUse('mcp').then(function(m){ mcp=m; if(m) draw(); });
+  claudeUse('user').then(function(u){
+    if(!u||typeof u.isOwner!=='function') return;
+    Promise.resolve().then(function(){return u.isOwner();}).then(function(v){ isOwner=!!v; if(isOwner){ readHash(); draw(); } },function(){});
+  });
+  claudeUse('db').then(function(d){
+    if(!d) return;
+    db=d;
+    try{
+      db.collection('results').limit(1000).onSnapshot(function(snap){
+        snap.docs.forEach(function(s){ var v=s.data(); if(v&&v.key) ingest(v); });
+        draw();
+      },function(){});
+      db.doc('config/main').onSnapshot(function(s){
+        if(!s.exists) return;
+        var v=s.data(); if(!v) return;
+        if(cfgPending) return;
+        cfg=normCfg(v); cfgFrom='base'; draw();
+      },function(){});
+    }catch(e){}
+  });
+}
+start();
+})();
+</script>
+</body>
+</html>
