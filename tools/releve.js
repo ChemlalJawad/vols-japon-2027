@@ -45,9 +45,15 @@ function searchKey(j){
   if(j.type!=='rt') k.push(j.stopPos+j.stopDays);
   return k.join('_');
 }
+/* escales en Chine exclues : Kayak ne garde que les escales dans cette liste d'aeroports (aucun aeroport chinois), et on ecarte
+   aussi a la lecture toute offre dont une escale tombe en Chine continentale, a Hong Kong ou a Macao */
+var NO_CN='&fs=stops=-2;layoverair=~FRA,MUC,VIE,ZRH,GVA,BRU,AMS,CDG,ORY,LHR,LGW,MAN,DUB,HEL,CPH,ARN,OSL,WAW,PRG,BUD,IST,SAW,MAD,BCN,LIS,FCO,MXP,ATH,DUS,BER,HAM,KEF,RIX,OTP,DOH,DXB,AUH,MCT,BAH,KWI,RUH,JED,AMM,CAI,ICN,GMP,PUS,TPE,KHH,HND,NRT,KIX,NGO,FUK,ITM,CTS,OKA,SIN,BKK,DMK,HAN,SGN,DAD,KUL,MNL,CGK,DEL,BOM,CMB,MLE,TAS,ALA,NQZ,GYD,TBS,ADD,YUL,YYZ,YVR,JFK,EWR,ORD,SFO,LAX,SEA,IAD,ATL,DFW,IAH,BOS,DTW,MSP,ANC,HNL';
+var CN_AP={}; 'PEK PKX PVG SHA CAN XMN CTU TFU SZX HGH NKG CKG KMG WUH TSN TAO DLC SHE CSX XIY FOC HAK SYX CGO HRB URC TNA NNG KWE KHN HFE WNZ NGB CGQ TYN LHW HKG MFM JJN'.split(' ').forEach(function(a){CN_AP[a]=1;});
+function viaChina(o){ return (o&&o.legs||[]).some(function(l){ return (l.via||[]).some(function(a){return CN_AP[a];}); }); }
 function kayakUrl(j){
+  var F0=j.type==='rt'?NO_CN:'';
   var O=j.origins.join(','), D=j.dests.join(','), b='https://www.kayak.fr/flights/';
-  if(j.type==='rt') return b+O+'-'+D+'/'+j.dep+'/'+j.ret+'?sort=price_a';
+  if(j.type==='rt') return b+O+'-'+D+'/'+j.dep+'/'+j.ret+'?sort=price_a'+F0;
   var S=j.type.slice(4);
   if(j.stopPos==='apres') return b+O+'-'+D+'/'+j.dep+'/'+D+'-'+S+'/'+addDays(j.ret,-j.stopDays)+'/'+S+'-'+O+'/'+j.ret+'?sort=price_a';
   return b+O+'-'+S+'/'+j.dep+'/'+S+'-'+D+'/'+addDays(j.dep,j.stopDays)+'/'+D+'-'+O+'/'+j.ret+'?sort=price_a';
@@ -104,7 +110,7 @@ function parseLeg(raw){
 function maxStops(o){ var m=0; (o.legs||[]).forEach(function(l){ var s=l.stops===undefined?9:l.stops; if(s>m) m=s; }); return m; }
 /* garde les offres les moins cheres, plus la moins chere de chaque ville de depart, sans escale et a une escale au plus */
 function selectOffers(all){
-  var list=(all||[]).filter(function(o){return o&&o.price>0&&Array.isArray(o.legs)&&o.legs.length;}).slice().sort(function(a,b){return a.price-b.price;});
+  var list=(all||[]).filter(function(o){return o&&o.price>0&&Array.isArray(o.legs)&&o.legs.length&&!viaChina(o);}).slice().sort(function(a,b){return a.price-b.price;});
   var keep=[], need={BRU:1,PAR:1,AMS:1,s0:1,s1:1}, i, o, c, s;
   for(i=0;i<list.length;i++){
     o=list[i]; c=CITY[o.legs[0].from]; s=maxStops(o);
